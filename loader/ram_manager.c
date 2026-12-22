@@ -121,23 +121,23 @@ void __relocate_library( askf_addr_t delta, AskForth_Library* lib ) {
 }
 void __offset_shadow_library( askf_addr_t delta, AskForth_ShadowLibrary* lib ) {
     if ( lib->word_base )
-        lib->word_base = (AskForth_Word*)__offset_address( delta, (askf_addr_t)lib->word_base );
+        lib->word_base      = (AskForth_Word*)__offset_address( delta, (askf_addr_t)lib->word_base );
     if ( lib->dict_base )
-        lib->dict_base = (AskForth_Dictionary*)__offset_address( delta, (askf_addr_t)lib->dict_base);
+        lib->dict_base      = (AskForth_Dictionary*)__offset_address( delta, (askf_addr_t)lib->dict_base);
     if ( lib->dict_recent )
-        lib->dict_recent = (AskForth_Dictionary*)__offset_address( delta, (askf_addr_t)lib->dict_recent );
+        lib->dict_recent    = (AskForth_Dictionary*)__offset_address( delta, (askf_addr_t)lib->dict_recent );
     if ( lib->word_recent )
-        lib->word_recent = (AskForth_Word*)__offset_address( delta, (askf_addr_t)lib->word_recent );
+        lib->word_recent    = (AskForth_Word*)__offset_address( delta, (askf_addr_t)lib->word_recent );
 }
 void __relocate_shadow_library( askf_addr_t delta, AskForth_ShadowLibrary* lib ) {
     if ( lib->word_base )
-        lib->word_base = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)lib->word_base );
+        lib->word_base      = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)lib->word_base );
     if ( lib->dict_base )
-        lib->dict_base = (AskForth_Dictionary*)__relocate_address( delta, (askf_addr_t)lib->dict_base);
+        lib->dict_base      = (AskForth_Dictionary*)__relocate_address( delta, (askf_addr_t)lib->dict_base);
     if ( lib->dict_recent )
-        lib->dict_recent = (AskForth_Dictionary*)__relocate_address( delta, (askf_addr_t)lib->dict_recent );
+        lib->dict_recent    = (AskForth_Dictionary*)__relocate_address( delta, (askf_addr_t)lib->dict_recent );
     if ( lib->word_recent )
-        lib->word_recent = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)lib->word_recent );
+        lib->word_recent    = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)lib->word_recent );
 }
 void __offset_foreign_manager( askf_addr_t delta, AskForthForeignManager* fm ) {
 }
@@ -146,28 +146,28 @@ void __relocate_foreign_manager( askf_addr_t delta, AskForthForeignManager* fm )
 
 void __offset_dictionary( askf_addr_t delta, AskForth_Dictionary* dict ) {
     if ( dict->next )
-        dict->next = (AskForth_Dictionary*)__offset_address( delta, (askf_addr_t)dict->next );
+        dict->next          = (AskForth_Dictionary*)__offset_address( delta, (askf_addr_t)dict->next );
     if ( dict->prev )
-        dict->prev = (AskForth_Dictionary*)__offset_address( delta, (askf_addr_t)dict->prev );
+        dict->prev          = (AskForth_Dictionary*)__offset_address( delta, (askf_addr_t)dict->prev );
     if ( dict->recent_word )
-        dict->recent_word = (AskForth_Word*)__offset_address( delta, (askf_addr_t)dict->recent_word );
+        dict->recent_word   = (AskForth_Word*)__offset_address( delta, (askf_addr_t)dict->recent_word );
     if ( dict->words_base )
-        dict->words_base  = (AskForth_Word*)__offset_address( delta, (askf_addr_t)dict->words_base );
+        dict->words_base    = (AskForth_Word*)__offset_address( delta, (askf_addr_t)dict->words_base );
     if ( dict->name ) 
-        dict->name = (ascii*)__offset_address( delta, (askf_addr_t)dict->name );
+        dict->name          = (ascii*)__offset_address( delta, (askf_addr_t)dict->name );
 }
 
 void __relocate_dictionary( askf_addr_t delta, AskForth_Dictionary* dict ) {
     if ( dict->next )
-        dict->next = (AskForth_Dictionary*)__relocate_address( delta, (askf_addr_t)dict->next );
+        dict->next          = (AskForth_Dictionary*)__relocate_address( delta, (askf_addr_t)dict->next );
     if ( dict->prev )
-        dict->prev = (AskForth_Dictionary*)__relocate_address( delta, (askf_addr_t)dict->prev );
+        dict->prev          = (AskForth_Dictionary*)__relocate_address( delta, (askf_addr_t)dict->prev );
     if ( dict->recent_word )
-        dict->recent_word = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)dict->recent_word );
+        dict->recent_word   = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)dict->recent_word );
     if ( dict->words_base )
-        dict->words_base  = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)dict->words_base );
+        dict->words_base    = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)dict->words_base );
     if ( dict->name ) 
-        dict->name = (ascii*)__relocate_address( delta, (askf_addr_t)dict->name );
+        dict->name          = (ascii*)__relocate_address( delta, (askf_addr_t)dict->name );
 }
 
 void __offset_threaded_code( askf_addr_t delta, askf_addr_t code ) {
@@ -329,7 +329,7 @@ void __offset_word( askf_addr_t delta, AskForth_Word* word ) {
 void __relocate_word( AskForth_NativeWordRelocation* table, askf_addr_t delta, AskForth_Word* word ) {
     switch ( word->source.type ) {
         case ASKF_WORD_NATIVE:
-            word->name = askf_get_wid_word_address(word->source.source.wid);
+            word->name = askf_get_wid_word_address( word->source.source.wid );
             word->source.source.wid = table[word->source.source.wid].native_address;
             break;
         case ASKF_WORD_THREADED:
@@ -375,15 +375,15 @@ void ram_manager_ram_to_image_offsets( AskForthVm* vm ) {
     // all these are also implied to shadow dictionaries and shadow words
 
     // main library and words
-    AskForth_Dictionary* dict = lib->dictionaries_base;
+    AskForth_Dictionary* dict = lib->recent_dic;
     while ( dict != NULL ) {
         AskForth_Word*               word = dict->recent_word;
-        AskForth_Dictionary*    next_dict = dict->next;
+        AskForth_Dictionary*    next_dict = dict->prev;
 
         while ( word != NULL ) {
-            AskForth_Word* next = word->next;
+            AskForth_Word* prev = word->prev;
             __offset_word( delta, word );
-            word = next;
+            word = prev;
         }
         __offset_dictionary( delta, dict );
         dict = next_dict;
@@ -397,15 +397,15 @@ void ram_manager_ram_to_image_offsets( AskForthVm* vm ) {
         AskForth_Dictionary*    next_dict = dict->next;
 
         while ( word != NULL ) {
-            AskForth_Word* next = word->next;
+            AskForth_Word* prev = word->prev;
             __offset_word( delta, word );
-            word = next;
+            word = prev;
         }
         __offset_dictionary( delta, dict );
         dict = next_dict;
     }
 
-    // // shadow words
+    // shadow words
     AskForth_Word* sword = slib->word_base;
     while ( sword != NULL ) {
         AskForth_Word* next_sword = sword->next;
@@ -443,8 +443,6 @@ void ram_manager_relocate_ram( AskForthVm* vm ) {
     __relocate_shadow_library( delta, slib );
     __relocate_foreign_manager( delta, fmanager );
 
-    printf("Relocated main library, shadow library, foreign manager structs \n");
-
     // offset all possible addresses 
     // strings: 
     //    native word's names are stored in a string table, use WID on boot to get the new address
@@ -462,22 +460,21 @@ void ram_manager_relocate_ram( AskForthVm* vm ) {
     AskForth_NativeWordRelocation* table = askf_get_relocation_array();
 
     // main library and words
-    AskForth_Dictionary* dict = lib->dictionaries_base;
+    AskForth_Dictionary* dict = lib->recent_dic;
 
     while ( dict != NULL ) {
         __relocate_dictionary( delta, dict );
         AskForth_Word*               word = dict->recent_word;
-        AskForth_Dictionary*    next_dict = dict->next;
+        AskForth_Dictionary*    prev_dict = dict->prev;
 
         while ( word != NULL ) {
             __relocate_word( table, delta, word );
-            AskForth_Word* next = word->next;
-            word = next;
+            AskForth_Word* prev = word->prev;
+            word = prev;
         }
-        dict = next_dict;
+        dict = prev_dict;
     }
 
-    printf("Relocated main library \n");
 
     // shadow library
     dict = slib->dict_base;
@@ -488,12 +485,11 @@ void ram_manager_relocate_ram( AskForthVm* vm ) {
 
         while ( word != NULL ) {
             __relocate_word( table, delta, word );
-            AskForth_Word* next = word->next;
-            word = next;
+            AskForth_Word* prev = word->prev;
+            word = prev;
         }
         dict = next_dict;
     }
-    printf("Relocated shadow library \n");
 
     // shadow words
     AskForth_Word* sword = slib->word_base;
@@ -502,7 +498,6 @@ void ram_manager_relocate_ram( AskForthVm* vm ) {
         AskForth_Word* next_sword = sword->next;
         sword = next_sword;
     }
-    printf("Relocated shadow words   \n");
 
     // foreign linking
     AskForthForeignObject* fobj = fmanager->objects;
@@ -516,7 +511,6 @@ void ram_manager_relocate_ram( AskForthVm* vm ) {
         AskForthForeignObject* next_obj = fobj->next;
         fobj = next_obj;
     }
-    printf("Relocated foreign manager \n");
 
     askf_free_relocation_array( table );
 }

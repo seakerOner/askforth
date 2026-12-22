@@ -145,6 +145,7 @@ int main( void ) {
         if ( bin_footer->has_starter ) 
             goto starter_path; 
         else   {
+            askf_print( ( ascii* )"AskForth image loaded\n", 22 );
             goto main_path;
         }
 

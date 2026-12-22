@@ -45,16 +45,183 @@ static void _askf_word_failed( ascii* msg, u64 len ) {
     err.zone  = ASKF_ERROR_ZONE_INNER;
 
     AskForthErrorMessage* opt_msg = 
-    askf_alloc_new_opt_message( msg, len );
+        askf_alloc_new_opt_message( msg, len );
     err.opt_message = opt_msg;
     askf_throw_error( err );
 }
 
+#define FORTH_CORE_WORDS_BASE(X) \
+    X( ALIGNED, "ALIGNED", NOT_IMMEDIATE, askf_word_aligned            )     \
+    X( ALIGN, "ALIGN",     NOT_IMMEDIATE, askf_word_align              )     \
+    X( SOURCE, "SOURCE",   NOT_IMMEDIATE, askf_word_input_source       )     \
+    X( SOURCEID, "SOURCE-ID",   NOT_IMMEDIATE, askf_word_input_source_id    ) \
+    X( SOURCEIN, ">IN",   NOT_IMMEDIATE, askf_word_input_source_in    ) \
+    X( BLK, "BLK",        NOT_IMMEDIATE, askf_word_input_source_blk   ) \
+    X( REFILL, "REFILL",     NOT_IMMEDIATE, askf_word_refill             ) \
+    X( DOT, ".",        NOT_IMMEDIATE, askf_word_dot                )\
+    X( DEPTH, "depth",     NOT_IMMEDIATE, askf_word_stack_depth        )\
+    X( BASE, "BASE",        NOT_IMMEDIATE, askf_word_base               )\
+    X( DECIMAL, "DECIMAL",     NOT_IMMEDIATE, askf_word_decimal            )\
+    X( HEXADECIMAL, "HEX", NOT_IMMEDIATE, askf_word_hexadecimal        ) \
+    X( OCTAL, "OCTAL",       NOT_IMMEDIATE, askf_word_octal              ) \
+    X( DOT_STACK, ".s" ,   NOT_IMMEDIATE, askf_word_dot_stack          ) \
+    X( DUP, "dup",         NOT_IMMEDIATE, askf_word_dup                )\
+    X( MAYBE_DUP, "?dup" ,   NOT_IMMEDIATE, askf_word_maybe_dup          )\
+    X( 2DUP, "2dup" ,        NOT_IMMEDIATE, askf_word_2dup               )\
+    X( SWAP, "swap" ,        NOT_IMMEDIATE, askf_word_swap               )\
+    X( 2SWAP, "2swap",       NOT_IMMEDIATE, askf_word_2swap              )\
+    X( NIP, "nip",         NOT_IMMEDIATE, askf_word_nip                )\
+    X( TUCK, "tuck",        NOT_IMMEDIATE, askf_word_tuck               )\
+    X( DROP, "drop",        NOT_IMMEDIATE, askf_word_drop               )\
+    X( 2DROP, "2drop",       NOT_IMMEDIATE, askf_word_2drop              )\
+    X( OVER, "over",        NOT_IMMEDIATE, askf_word_over               )\
+    X( 2OVER, "2over",       NOT_IMMEDIATE, askf_word_2over              )\
+    X( NEGATE, "negate",      NOT_IMMEDIATE, askf_word_negate             )\
+    X( LIB, "LIB",         NOT_IMMEDIATE, askf_word_lib                )\
+    X( FROM, "[FROM]",       IS_IMMEDIATE, askf_word_from               )\
+    X( FIND, "[FIND]",       IS_IMMEDIATE, askf_word_find               )\
+    X( SFIND, "FIND",        NOT_IMMEDIATE, askf_word_sfind              )\
+    X( FORGET, "[FORGET]",     IS_IMMEDIATE, askf_word_forget             )\
+    X( XTFORGET, "FORGET",      NOT_IMMEDIATE, askf_word_xtforget           )\
+    X( PARSE_NAME, "PARSE-NAME",  NOT_IMMEDIATE, askf_word_parse_name         )\
+    X( WORDS, "words:",      NOT_IMMEDIATE, askf_word_words              )\
+    X( ADD, "+",           NOT_IMMEDIATE, askf_word_add                )\
+    X( MINUS, "-",           NOT_IMMEDIATE, askf_word_minus              )\
+    X( MULTIPLY, "*",           NOT_IMMEDIATE, askf_word_multiply           )\
+    X( SLASHMOD, "/mod",        NOT_IMMEDIATE, askf_word_slashmod           )\
+    X( EQUALS, "=",           NOT_IMMEDIATE, askf_word_equals             )\
+    X( EQUALS_ZERO, "0=",          NOT_IMMEDIATE, askf_word_equals_zero        )\
+    X( LESS_THAN, "<",           NOT_IMMEDIATE, askf_word_less_than          )\
+    X( LESS_THAN_OR_EQUAL, "<=",          NOT_IMMEDIATE, askf_word_less_than_or_equal )\
+    X( LESS_THAN_ZERO, "0<",          NOT_IMMEDIATE, askf_word_less_than_zero     )\
+    X( MORE_THAN, ">",           NOT_IMMEDIATE, askf_word_more_than          )\
+    X( MORE_THAN_OR_EQUAL, ">=",          NOT_IMMEDIATE, askf_word_more_than_or_equal )\
+    X( MORE_THAN_ZERO, "0>",          NOT_IMMEDIATE, askf_word_more_than_zero     )\
+    X( NOT_EQUAL, "<>",          NOT_IMMEDIATE, askf_word_not_equal          )\
+    X( NOT_EQUAL_ZERO, "0<>",         NOT_IMMEDIATE, askf_word_not_equal_zero     )\
+    X( SIGNED, "SIGNED",      NOT_IMMEDIATE, askf_word_make_stack_signed  )\
+    X( UNSIGNED, "UNSIGNED",    NOT_IMMEDIATE, askf_word_make_stack_unsigned )\
+    X( BITS, "BITS",        NOT_IMMEDIATE, askf_word_bits               )\
+    X( WHATBITS, "?BITS",       NOT_IMMEDIATE, askf_word_whatbits           )\
+    X( TYPE, "TYPE",        NOT_IMMEDIATE, askf_word_type               )\
+    X( STORE, "!",           NOT_IMMEDIATE, askf_word_store              )\
+    X( BYTE_STORE, "c!",          NOT_IMMEDIATE, askf_word_byte_store         )\
+    X( LOAD, "@",           NOT_IMMEDIATE, askf_word_load_ptr           )\
+    X( BYTE_LOAD, "c@",          NOT_IMMEDIATE, askf_word_load_byte_ptr      )\
+    X( HERE, "HERE",        NOT_IMMEDIATE, askf_word_here               )\
+    X( ALLOT, "ALLOT",       NOT_IMMEDIATE, askf_word_allot              )\
+    X( UNUSED, "UNUSED",      NOT_IMMEDIATE, askf_word_unused             )\
+    X( PRINT_STRING, ".\"",          IS_IMMEDIATE, askf_word_print_string       )\
+    X( STORE_STRING, "s\"",          IS_IMMEDIATE, askf_word_store_string       )\
+    X( ERROR_WITH_STRING, "error\"" ,      IS_IMMEDIATE, askf_word_error_with_string  )\
+    X( CR, "cr",          NOT_IMMEDIATE, askf_word_cr                 )\
+    X( EMIT, "EMIT",        NOT_IMMEDIATE, askf_word_emit               )\
+    \
+    X( LSHIFT, "lshift",      NOT_IMMEDIATE, askf_word_lshift             )\
+    X( RSHIFT, "rshift",      NOT_IMMEDIATE, askf_word_rshift             )\
+    X( XOR, "xor",         NOT_IMMEDIATE, askf_word_xor                )\
+    X( AND, "and",         NOT_IMMEDIATE, askf_word_and                )\
+    X( ROT, "rot",         NOT_IMMEDIATE, askf_word_rot                )\
+    X( OR, "or",          NOT_IMMEDIATE, askf_word_or                 )\
+    X( INVERT, "invert",      NOT_IMMEDIATE, askf_word_invert             )\
+    X( 0SP, "0SP",         NOT_IMMEDIATE, askf_word_clearstack         )\
+    X( TRUE, "TRUE",        NOT_IMMEDIATE, askf_word_true               )\
+    X( FALSE, "FALSE",       NOT_IMMEDIATE, askf_word_false              )\
+    \
+    X( CELLS, "cells",       NOT_IMMEDIATE, askf_word_cells              )\
+    X( CELLS_ADD, "cell+",       NOT_IMMEDIATE, askf_word_cell_add           )\
+    X( CHARS, "chars",       NOT_IMMEDIATE, askf_word_chars              )\
+    X( CHARS_ADD, "char+",       NOT_IMMEDIATE, askf_word_char_add           )\
+    X( FILL, "FILL",        NOT_IMMEDIATE, askf_word_fill               )\
+    X( COPY, "COPY",        NOT_IMMEDIATE, askf_word_copy               )\
+    X( COMMENT_PAREN, "(",            IS_IMMEDIATE, askf_word_comment_parenteshis )\
+    X( COMMENT_SLASH, "\\",           IS_IMMEDIATE, askf_word_comment_slash      )\
+    \
+    X( CREATE_WORD, "CREATE-WORD",     NOT_IMMEDIATE, askf_word_create_word    )\
+    X( COLON, ":",               NOT_IMMEDIATE, askf_word_colon          )\
+    X( COLON_NONAME, ":NONAME",         NOT_IMMEDIATE, askf_word_colon_noname   )\
+    X( SEMICOLON, ";",                IS_IMMEDIATE, askf_word_semicolon      )\
+    X( IMMEDIATE, "IMMEDIATE",        IS_IMMEDIATE, askf_word_immediate      )\
+    X( IS_IMMEDIATE, "?IMMEDIATE",      NOT_IMMEDIATE, askf_word_isimmediate    )\
+    X( OPTIMIZE, "OPTIMIZE",         IS_IMMEDIATE, askf_word_optimize       )\
+    X( INLINE, "INLINE",           IS_IMMEDIATE, askf_word_inline         )\
+    X( DICTIONARY, "DICTIONARY",      NOT_IMMEDIATE, askf_word_add_dic        )\
+    X( FORGET_DICT, "FORGET_DICT",     NOT_IMMEDIATE, askf_word_forget_dic     )\
+    X( REMEMBER_DICT, "REMEMBER_DICT",   NOT_IMMEDIATE, askf_word_remember_dic   )\
+    X( PROMOTE_DICT, "PROMOTE_DICT",    NOT_IMMEDIATE, askf_word_promote_dic    )\
+    X( ABORT, "ABORT",           NOT_IMMEDIATE, askf_word_abort          )\
+    X( EXIT, "EXIT",             IS_IMMEDIATE, askf_word_exit           )\
+    X( BYE, "bye",             NOT_IMMEDIATE, askf_word_bye            )\
+    X( ISCOMPTIME, "?COMPTIME",       NOT_IMMEDIATE, askf_word_iscomptime     )\
+    X( ISINTERPTIME, "?INTERPTIME",     NOT_IMMEDIATE, askf_word_isinterptime   )\
+    X( STATE, "STATE",           NOT_IMMEDIATE, askf_word_state          )\
+    X( IS_WINDOWS, "?SYSTEM-WINDOWS", NOT_IMMEDIATE, askf_word_is_sys_windows )\
+    X( IS_LINUX, "?SYSTEM-LINUX",   NOT_IMMEDIATE, askf_word_is_sys_linux   )\
+    X( WHAT_ARQ_BITS, "?ARQ-BITS",       NOT_IMMEDIATE, askf_word_what_arq_bits  )\
+    \
+    X( IF, "IF",          IS_IMMEDIATE, askf_word_if      )\
+    X( ELSE, "ELSE",        IS_IMMEDIATE, askf_word_else    )\
+    X( THEN, "THEN",        IS_IMMEDIATE, askf_word_then    )\
+    X( BEGIN, "BEGIN",       IS_IMMEDIATE, askf_word_begin   )\
+    X( WHILE, "WHILE",       IS_IMMEDIATE, askf_word_while   )\
+    X( REPEAT, "REPEAT",      IS_IMMEDIATE, askf_word_repeat  )\
+    \
+    X( BRACKET_OPEN, "[",           IS_IMMEDIATE, askf_word_bracket_open    )\
+    X( BRACKET_CLOSE, "]",           IS_IMMEDIATE, askf_word_bracket_close   )\
+    X( SINGLE_QUOTE, "'",           IS_IMMEDIATE, askf_word_single_quote    )\
+    X( LITERAL, "LITERAL",     IS_IMMEDIATE, askf_word_literal         )\
+    X( RLITERAL, "RLITERAL",     IS_IMMEDIATE, askf_word_rliteral         )\
+    X( POSTPONE, "POSTPONE",    IS_IMMEDIATE, askf_word_postpone        )\
+    X( EVALUATE, "EVALUATE",   NOT_IMMEDIATE, askf_word_evaluate        )\
+    X( EXECUTE, "EXECUTE",    NOT_IMMEDIATE, askf_word_execute         )\
+    X( COMPILE_COMMA, "COMPILE,",   NOT_IMMEDIATE, askf_word_compile_comma   )\
+    X( PUSH_RSTACK, ">R",         NOT_IMMEDIATE, askf_word_push_rstack     )\
+    X( POP_RSTACK, "R>",         NOT_IMMEDIATE, askf_word_pop_rstack      )\
+    X( PEEK_RSTACK, "R@",         NOT_IMMEDIATE, askf_word_peek_rstack     )\
+    X( SEE, "see",         IS_IMMEDIATE, askf_word_see             )\
+    \
+    X( STARTER, "STARTER",     IS_IMMEDIATE, askf_word_starter         )\
+    X( PROGRAM, "PROGRAM",     IS_IMMEDIATE, askf_word_program         )\
+    \
+
+#define FORTH_CORE_WORDS_OS(X) \
+    /* block words */  \
+    /* TODO: remove native block words for forth equivalent implementation*/ \
+    X( FLUSH, "FLUSH",       NOT_IMMEDIATE, askf_word_flush              )\
+    X( LIST, "LIST",        NOT_IMMEDIATE, askf_word_list               )\
+    X( LOADBLOCK, "LOAD",        NOT_IMMEDIATE, askf_word_load               )\
+    X( BLOCK, "BLOCK",       NOT_IMMEDIATE, askf_word_block              )\
+    X( BLOCK_SIZE, "BLOCK-SIZE",  NOT_IMMEDIATE, askf_word_block_size         )\
+    X( LINE, "LINE",        NOT_IMMEDIATE, askf_word_line               )\
+    X( A, "a",           NOT_IMMEDIATE, askf_word_add_line_toblock   )\
+    X( MAX_LINES, "MAX-LINES",   NOT_IMMEDIATE, askf_word_max_lines          )\
+    \
+    /* TODO: remove native include words for forth equivalent implementation */   \
+    X( INCLUDED, "INCLUDED",        NOT_IMMEDIATE, askf_word_included   )\
+    X( INCLUDE, "INCLUDE",         NOT_IMMEDIATE, askf_word_include    )\
+    \
+    X( FOREIGN, "FOREIGN",      IS_IMMEDIATE, askf_word_foreign        )\
+    X( DOTFOREIGN, ".FOREIGN",    NOT_IMMEDIATE, askf_word_dot_foreign    )\
+    X( FREEFOREIGN, "FREEFOREIGN", NOT_IMMEDIATE, askf_word_freeforeign    )\
+    X( FUNCTION, "FUNCTION:",    IS_IMMEDIATE, askf_word_function       )\
+
+#if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )    
+    #define FORTH_CORE_WORDS(X)   FORTH_CORE_WORDS_BASE(X) FORTH_CORE_WORDS_OS(X)
+#else
+    #define FORTH_CORE_WORDS(X)   FORTH_CORE_WORDS_BASE(X) 
+#endif  
+
+#define ENUM_GEN( name, str, imm, func) WID_##name,
+
+typedef enum {
+    FORTH_CORE_WORDS(ENUM_GEN)
+    MAX_WID
+} WordIds;
+
 #define WID(name) WID_##name
 
-
 #define PROC_WORD( name, func ) \
-    enum { WID_##name = __COUNTER__ };  \
+    /* enum { WID_##name = __COUNTER__ }; */ \
     void func( void )                   \
 
 PROC_WORD( ALIGNED, askf_word_aligned ) {
@@ -3469,182 +3636,43 @@ void askf_initialize_core( void ) {
     _askf_execute_threaded_frames( vm->istack->index );
 }
 
-enum { MAX_WID = __COUNTER__-1 };
-
 #define IS_IMMEDIATE 1
 #define NOT_IMMEDIATE 0
 
-// could be a function but i dont want to pass more arguments xd
-// only works inside the 'askf_add_core_words' local scope
-#define NEW_NATIVE_WORD( str,is_immediate, addr )    \
-    scratch_word_name.base            = (ascii*)(str);                                          \
+// #define ENUM_GEN( name, str, imm, func) WID_##name,
+#define TABLE_GEN( name, str, imm, func ) [WID_##name] = FSTR(str),
+
+// we are keeping track of these strings so we can relocate them after an askforth image boot up
+ascii* str_names_table[MAX_WID] = {
+    FORTH_CORE_WORDS(TABLE_GEN)
+};
+
+#define DICT_GEN( name, str, imm, func ) \
+    do {    \
+    ascii* tmp_str = FSTR(str); \
+    scratch_word_name.base            = tmp_str;                                          \
     counter = 0;                                                                                \
-    while ( *(str) != 0 ) {                                                                       \
+    while ( *tmp_str++ != 0 ) {                                                                       \
         counter++;  \
-        (str)++;                                                                       \
     }                                                                                           \
     scratch_word_name.length          = counter;                                                \
                                                                                                 \
     res =                                                                                       \
-        askf_dic_add_word_native( core_dic_name, (is_immediate), addr, scratch_word_name );   \
+        askf_dic_add_word_native( core_dic_name, (imm), func, scratch_word_name );   \
                                                                                                 \
     if ( !res )                                                                                 \
         _askf_print_failed_add_word( &scratch_word_name );                                      \
+    } while (0);   \
 
-// we are keeping track of these strings so we can relocate them after an askforth image boot up
-ascii* str_names_table[] = {
-    [WID(ALIGNED)]              = FSTR("ALIGNED"),
-    [WID(ALIGN)]                = FSTR("ALIGN"),
-    [WID(DOT)]                  = FSTR("."),
-    [WID(SOURCE)]               = FSTR("SOURCE"),
-    [WID(SOURCEID)]             = FSTR("SOURCE-ID"),
-    [WID(SOURCEIN)]             = FSTR(">IN"),
-    [WID(BLK)]                  = FSTR("blk"),
-    [WID(DEPTH)]                = FSTR("depth"),
-    [WID(BASE)]                 = FSTR("BASE"),
-    [WID(DECIMAL)]              = FSTR("DECIMAL"),
-    [WID(HEXADECIMAL)]          = FSTR("HEX"),
-    [WID(OCTAL)]                = FSTR("OCTAL"),
-    [WID(DOT_STACK)]            = FSTR(".s"),
-    [WID(DUP)]                  = FSTR("dup"),
-    [WID(MAYBE_DUP)]            = FSTR("?dup"),
-    [WID(2DUP)]                 = FSTR("2dup"),
-    [WID(SWAP)]                 = FSTR("swap"),
-    [WID(2SWAP)]                = FSTR("2swap"),
-    [WID(NIP)]                  = FSTR("nip"),
-    [WID(TUCK)]                 = FSTR("tuck"),
-    [WID(DROP)]                 = FSTR("drop"),
-    [WID(2DROP)]                = FSTR("2drop"),
-    [WID(OVER)]                 = FSTR("over"),
-    [WID(2OVER)]                = FSTR("2over"),
-    [WID(NEGATE)]               = FSTR("negate"),
-    [WID(LIB)]                  = FSTR("LIB"),
-    [WID(FROM)]                 = FSTR("[FROM]"),
-    [WID(FIND)]                 = FSTR("[FIND]"),
-    [WID(SFIND)]                = FSTR("FIND"),
-    [WID(PARSE_NAME)]           = FSTR("PARSE-NAME"),
-    [WID(FORGET)]               = FSTR("[FORGET]"),
-    [WID(XTFORGET)]             = FSTR("FORGET"),
-    [WID(WORDS)]                = FSTR("words:"),
-    [WID(ADD)]                  = FSTR("+"),
-    [WID(MINUS)]                = FSTR("-"),
-    [WID(MULTIPLY)]             = FSTR("*"),
-    [WID(SLASHMOD)]             = FSTR("/mod"),
-    [WID(EQUALS)]               = FSTR("="),
-    [WID(EQUALS_ZERO)]          = FSTR("0="),
-    [WID(LESS_THAN)]            = FSTR("<"),
-    [WID(LESS_THAN_OR_EQUAL)]   = FSTR("<="),
-    [WID(LESS_THAN_ZERO)]       = FSTR("0<"),
-    [WID(MORE_THAN)]            = FSTR(">"),
-    [WID(MORE_THAN_OR_EQUAL)]   = FSTR(">="),
-    [WID(MORE_THAN_ZERO)]       = FSTR("0>"),
-    [WID(NOT_EQUAL)]            = FSTR("<>"),
-    [WID(NOT_EQUAL_ZERO)]       = FSTR("0<>"),
-    [WID(SIGNED)]               = FSTR("SIGNED"),
-    [WID(UNSIGNED)]             = FSTR("UNSIGNED"),
-    [WID(BITS)]                 = FSTR("BITS"),
-    [WID(WHATBITS)]             = FSTR("?BITS"),
-    [WID(TYPE)]                 = FSTR("TYPE"),
-    [WID(STORE)]                = FSTR("!"),
-    [WID(BYTE_STORE)]           = FSTR("c!"),
-    [WID(LOAD)]                 = FSTR("@"),
-    [WID(BYTE_LOAD)]            = FSTR("c@"),
-    [WID(HERE)]                 = FSTR("HERE"),
-    [WID(ALLOT)]                = FSTR("ALLOT"),
-    [WID(UNUSED)]               = FSTR("UNUSED"),
-    [WID(PRINT_STRING)]         = FSTR(".\""),
-    [WID(STORE_STRING)]         = FSTR("s\""),
-    [WID(ERROR_WITH_STRING)]    = FSTR("error\""),
-    [WID(CR)]                   = FSTR("cr"),
-    [WID(EMIT)]                 = FSTR("EMIT"),
-    [WID(LSHIFT)]               = FSTR("lshift"),
-    [WID(RSHIFT)]               = FSTR("rshift"),
-    [WID(XOR)]                  = FSTR("xor"),
-    [WID(AND)]                  = FSTR("and"),
-    [WID(ROT)]                  = FSTR("rot"),
-    [WID(OR)]                   = FSTR("or"),
-    [WID(INVERT)]               = FSTR("invert"),
-    [WID(0SP)]                  = FSTR("0SP"),
-    [WID(TRUE)]                 = FSTR("TRUE"),
-    [WID(FALSE)]                = FSTR("FALSE"),
-    [WID(CELLS)]                = FSTR("cells"),
-    [WID(CELLS_ADD)]            = FSTR("cell+"),
-    [WID(CHARS)]                = FSTR("chars"),
-    [WID(CHARS_ADD)]            = FSTR("char+"),
-    [WID(FILL)]                 = FSTR("FILL"),
-    [WID(COPY)]                 = FSTR("COPY"),
-    [WID(COMMENT_PAREN)]        = FSTR("("),
-    [WID(COMMENT_SLASH)]        = FSTR("\\"),
-    [WID(FLUSH)]                = FSTR("FLUSH"),
-    [WID(LIST)]                 = FSTR("LIST"),
-    [WID(LOADBLOCK)]            = FSTR("LOAD"),
-    [WID(BLOCK)]                = FSTR("BLOCK"),
-    [WID(BLOCK_SIZE)]           = FSTR("BLOCK-SIZE"),
-    [WID(LINE)]                 = FSTR("LINE"),
-    [WID(A)]                    = FSTR("a"),
-    [WID(MAX_LINES)]            = FSTR("MAX-LINES"),
+#define RELOC_GEN( name, str, imm, func ) \
+    arr[WID_##name].native_address = (askf_addr_t)func;
 
-    #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )
-        [WID(INCLUDED)]         = FSTR("INCLUDED"),
-        [WID(INCLUDE)]          = FSTR("INCLUDE"),
-    #endif
-    [WID(CREATE_WORD)]          = FSTR("CREATE-WORD"),
-    [WID(COLON)]                = FSTR(":"),
-    [WID(COLON_NONAME)]         = FSTR(":NONAME"),
-    [WID(SEMICOLON)]            = FSTR(";"),
-    [WID(IMMEDIATE)]            = FSTR("IMMEDIATE"),
-    [WID(IS_IMMEDIATE)]         = FSTR("?IMMEDIATE"),
-    [WID(OPTIMIZE)]             = FSTR("OPTIMIZE"),
-    [WID(INLINE)]               = FSTR("INLINE"),
-    [WID(DICTIONARY)]           = FSTR("DICTIONARY"),
-    [WID(FORGET_DICT)]          = FSTR("FORGET-DICT"),
-    [WID(REMEMBER_DICT)]        = FSTR("REMEMBER-DICT"),
-    [WID(PROMOTE_DICT)]         = FSTR("PROMOTE-DICT"),
-    [WID(ABORT)]                = FSTR("ABORT"),
-    [WID(EXIT)]                 = FSTR("EXIT"),
-    [WID(BYE)]                  = FSTR("bye"),
-    [WID(ISCOMPTIME)]           = FSTR("?COMPTIME"),
-    [WID(ISINTERPTIME)]         = FSTR("?INTERPTIME"),
-    [WID(STATE)]                = FSTR("STATE"),
-    [WID(IS_WINDOWS)]           = FSTR("?SYSTEM-WINDOWS"),
-    [WID(IS_LINUX)]             = FSTR("?SYSTEM-LINUX"),
-    [WID(WHAT_ARQ_BITS)]        = FSTR("?ARQ-BITS"),
-    [WID(REFILL)]               = FSTR("REFILL"),
-    [WID(IF)]                   = FSTR("IF"),
-    [WID(ELSE)]                 = FSTR("ELSE"),
-    [WID(THEN)]                 = FSTR("THEN"),
-    [WID(BEGIN)]                = FSTR("BEGIN"),
-    [WID(WHILE)]                = FSTR("WHILE"),
-    [WID(REPEAT)]               = FSTR("REPEAT"),
-    [WID(BRACKET_OPEN)]         = FSTR("["),
-    [WID(BRACKET_CLOSE)]        = FSTR("]"),
-    [WID(SINGLE_QUOTE)]         = FSTR("'"),
-    [WID(LITERAL)]              = FSTR("LITERAL"),
-    [WID(RLITERAL)]             = FSTR("RLITERAL"),
-    [WID(POSTPONE)]             = FSTR("POSTPONE"),
-    [WID(EVALUATE)]             = FSTR("EVALUATE"),
-    [WID(EXECUTE)]              = FSTR("EXECUTE"),
-    [WID(COMPILE_COMMA)]        = FSTR("COMPILE,"),
-    [WID(PUSH_RSTACK)]          = FSTR(">R"),
-    [WID(POP_RSTACK)]           = FSTR("R>"),
-    [WID(PEEK_RSTACK)]          = FSTR("R@"),
-    [WID(SEE)]                  = FSTR("see"),
-    [WID(STARTER)]              = FSTR("STARTER"),
-    [WID(PROGRAM)]              = FSTR("PROGRAM"),
 
-    #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )
-        [WID(FOREIGN)]          = FSTR("FOREIGN"),
-        [WID(DOTFOREIGN)]       = FSTR(".FOREIGN"),
-        [WID(FREEFOREIGN)]      = FSTR("FREEFOREIGN"),
-        [WID(FUNCTION)]         = FSTR("FUNCTION:"),
-    #endif
-};
-
-#define GET_WID_STR(WID)  (str_names_table[(WID)])
+#define GET_WID_STR(wid)  (str_names_table[(wid)])
 
 ascii* askf_get_wid_word_address( askf_addr_t wid ) {
     if ( wid > MAX_WID ) 
-        return NULL;
+        return (ascii*)-1;
 
     return GET_WID_STR(wid);
 }
@@ -3654,10 +3682,10 @@ askf_addr_t askf_get_word_id( ascii* name, askf_addr_t len ) {
         return -1;
 
     for ( askf_addr_t x = 0; x < MAX_WID; x++ ) {
-        if ( _strequal( name, str_names_table[x], len) )
+        if ( _strequal( str_names_table[x], name, len ) ) {
             return x;
+        }
     }
-
     return -1;
 }
 
@@ -3672,320 +3700,18 @@ void askf_add_core_words( void ) {
     // for counting strlen
     u8 counter  = 0;
 
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SOURCE)),     NOT_IMMEDIATE, askf_word_input_source       );
-
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SOURCEID)),   NOT_IMMEDIATE, askf_word_input_source_id    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SOURCEIN)),   NOT_IMMEDIATE, askf_word_input_source_in    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BLK)),        NOT_IMMEDIATE, askf_word_input_source_blk   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(REFILL)),     NOT_IMMEDIATE, askf_word_refill             );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ALIGNED)),    NOT_IMMEDIATE, askf_word_aligned            );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ALIGN)),      NOT_IMMEDIATE, askf_word_align              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(DOT)),        NOT_IMMEDIATE, askf_word_dot                );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(DEPTH)),      NOT_IMMEDIATE, askf_word_stack_depth        );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BASE)),        NOT_IMMEDIATE, askf_word_base               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(DECIMAL)),     NOT_IMMEDIATE, askf_word_decimal            );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(HEXADECIMAL)), NOT_IMMEDIATE, askf_word_hexadecimal        );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(OCTAL)),       NOT_IMMEDIATE, askf_word_octal              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(DOT_STACK)),   NOT_IMMEDIATE, askf_word_dot_stack          );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(DUP)),         NOT_IMMEDIATE, askf_word_dup                );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(MAYBE_DUP)),   NOT_IMMEDIATE, askf_word_maybe_dup          );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(2DUP)),        NOT_IMMEDIATE, askf_word_2dup               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SWAP)),        NOT_IMMEDIATE, askf_word_swap               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(2SWAP)),       NOT_IMMEDIATE, askf_word_2swap              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(NIP)),         NOT_IMMEDIATE, askf_word_nip                );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(TUCK)),        NOT_IMMEDIATE, askf_word_tuck               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(DROP)),        NOT_IMMEDIATE, askf_word_drop               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(2DROP)),       NOT_IMMEDIATE, askf_word_2drop              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(OVER)),        NOT_IMMEDIATE, askf_word_over               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(2OVER)),       NOT_IMMEDIATE, askf_word_2over              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(NEGATE)),      NOT_IMMEDIATE, askf_word_negate             );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LIB)),         NOT_IMMEDIATE, askf_word_lib                );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(FROM)),       IS_IMMEDIATE, askf_word_from               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(FIND)),       IS_IMMEDIATE, askf_word_find               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SFIND)),        NOT_IMMEDIATE, askf_word_sfind              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(FORGET)),     IS_IMMEDIATE, askf_word_forget             );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(XTFORGET)),      NOT_IMMEDIATE, askf_word_xtforget           );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(PARSE_NAME)),  NOT_IMMEDIATE, askf_word_parse_name         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(WORDS)),      NOT_IMMEDIATE, askf_word_words              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ADD)),           NOT_IMMEDIATE, askf_word_add                );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(MINUS)),           NOT_IMMEDIATE, askf_word_minus              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(MULTIPLY)),           NOT_IMMEDIATE, askf_word_multiply           );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SLASHMOD)),        NOT_IMMEDIATE, askf_word_slashmod           );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(EQUALS)),           NOT_IMMEDIATE, askf_word_equals             );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(EQUALS_ZERO)),          NOT_IMMEDIATE, askf_word_equals_zero        );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LESS_THAN)),           NOT_IMMEDIATE, askf_word_less_than          );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LESS_THAN_OR_EQUAL)),          NOT_IMMEDIATE, askf_word_less_than_or_equal );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LESS_THAN_ZERO)),          NOT_IMMEDIATE, askf_word_less_than_zero     );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(MORE_THAN)),           NOT_IMMEDIATE, askf_word_more_than          );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(MORE_THAN_OR_EQUAL)),          NOT_IMMEDIATE, askf_word_more_than_or_equal );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(MORE_THAN_ZERO)),          NOT_IMMEDIATE, askf_word_more_than_zero     );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(NOT_EQUAL)),          NOT_IMMEDIATE, askf_word_not_equal          );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(NOT_EQUAL_ZERO)),         NOT_IMMEDIATE, askf_word_not_equal_zero     );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SIGNED)),      NOT_IMMEDIATE, askf_word_make_stack_signed  );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(UNSIGNED)),    NOT_IMMEDIATE, askf_word_make_stack_unsigned );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BITS)),        NOT_IMMEDIATE, askf_word_bits               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(WHATBITS)),       NOT_IMMEDIATE, askf_word_whatbits           );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(TYPE)),        NOT_IMMEDIATE, askf_word_type               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(STORE)),           NOT_IMMEDIATE, askf_word_store              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BYTE_STORE)),          NOT_IMMEDIATE, askf_word_byte_store         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LOAD)),           NOT_IMMEDIATE, askf_word_load_ptr           );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BYTE_LOAD)),          NOT_IMMEDIATE, askf_word_load_byte_ptr      );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(HERE)),        NOT_IMMEDIATE, askf_word_here               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ALLOT)),       NOT_IMMEDIATE, askf_word_allot              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(UNUSED)),      NOT_IMMEDIATE, askf_word_unused             );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(PRINT_STRING)),          IS_IMMEDIATE, askf_word_print_string       );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(STORE_STRING)),          IS_IMMEDIATE, askf_word_store_string       );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ERROR_WITH_STRING)),      IS_IMMEDIATE, askf_word_error_with_string  );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(CR)),          NOT_IMMEDIATE, askf_word_cr                 );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(EMIT)),        NOT_IMMEDIATE, askf_word_emit               );
-
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LSHIFT)),      NOT_IMMEDIATE, askf_word_lshift             );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(RSHIFT)),      NOT_IMMEDIATE, askf_word_rshift             );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(XOR)),         NOT_IMMEDIATE, askf_word_xor                );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(AND)),         NOT_IMMEDIATE, askf_word_and                );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ROT)),         NOT_IMMEDIATE, askf_word_rot                );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(OR)),          NOT_IMMEDIATE, askf_word_or                 );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(INVERT)),      NOT_IMMEDIATE, askf_word_invert             );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(0SP)),         NOT_IMMEDIATE, askf_word_clearstack         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(TRUE)),        NOT_IMMEDIATE, askf_word_true               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(FALSE)),       NOT_IMMEDIATE, askf_word_false              );
-
-    NEW_NATIVE_WORD( GET_WID_STR(WID(CELLS)),       NOT_IMMEDIATE, askf_word_cells              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(CELLS_ADD)),       NOT_IMMEDIATE, askf_word_cell_add           );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(CHARS)),       NOT_IMMEDIATE, askf_word_chars              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(CHARS_ADD)),       NOT_IMMEDIATE, askf_word_char_add           );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(FILL)),        NOT_IMMEDIATE, askf_word_fill               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(COPY)),        NOT_IMMEDIATE, askf_word_copy               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(COMMENT_PAREN)),            IS_IMMEDIATE, askf_word_comment_parenteshis );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(COMMENT_SLASH)),           IS_IMMEDIATE, askf_word_comment_slash      );
-
-    // block words
-    // TODO: remove native block words for forth equivalent implementation
-    NEW_NATIVE_WORD( GET_WID_STR(WID(FLUSH)),       NOT_IMMEDIATE, askf_word_flush              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LIST)),        NOT_IMMEDIATE, askf_word_list               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LOADBLOCK)),        NOT_IMMEDIATE, askf_word_load               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BLOCK)),       NOT_IMMEDIATE, askf_word_block              );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BLOCK_SIZE)),  NOT_IMMEDIATE, askf_word_block_size         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LINE)),        NOT_IMMEDIATE, askf_word_line               );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(A)),           NOT_IMMEDIATE, askf_word_add_line_toblock   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(MAX_LINES)),   NOT_IMMEDIATE, askf_word_max_lines          );
-    // TODO: remove native include words for forth equivalent implementation
-    #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )
-        NEW_NATIVE_WORD( GET_WID_STR(WID(INCLUDED)),        NOT_IMMEDIATE, askf_word_included   );
-        NEW_NATIVE_WORD( GET_WID_STR(WID(INCLUDE)),         NOT_IMMEDIATE, askf_word_include    );
-    #endif
-
-    NEW_NATIVE_WORD( GET_WID_STR(WID(CREATE_WORD)),     NOT_IMMEDIATE, askf_word_create_word    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(COLON)),               NOT_IMMEDIATE, askf_word_colon          );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(COLON_NONAME)),         NOT_IMMEDIATE, askf_word_colon_noname   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SEMICOLON)),                IS_IMMEDIATE, askf_word_semicolon      );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(IMMEDIATE)),        IS_IMMEDIATE, askf_word_immediate      );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(IS_IMMEDIATE)),      NOT_IMMEDIATE, askf_word_isimmediate    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(OPTIMIZE)),         IS_IMMEDIATE, askf_word_optimize       );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(INLINE)),           IS_IMMEDIATE, askf_word_inline         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(DICTIONARY)),      NOT_IMMEDIATE, askf_word_add_dic        );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(FORGET_DICT)),     NOT_IMMEDIATE, askf_word_forget_dic     );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(REMEMBER_DICT)),   NOT_IMMEDIATE, askf_word_remember_dic   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(PROMOTE_DICT)),    NOT_IMMEDIATE, askf_word_promote_dic    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ABORT)),           NOT_IMMEDIATE, askf_word_abort          );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(EXIT)),             IS_IMMEDIATE, askf_word_exit           );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BYE)),             NOT_IMMEDIATE, askf_word_bye            );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ISCOMPTIME)),       NOT_IMMEDIATE, askf_word_iscomptime     );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ISINTERPTIME)),     NOT_IMMEDIATE, askf_word_isinterptime   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(STATE)),           NOT_IMMEDIATE, askf_word_state          );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(IS_WINDOWS)), NOT_IMMEDIATE, askf_word_is_sys_windows );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(IS_LINUX)),   NOT_IMMEDIATE, askf_word_is_sys_linux   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(WHAT_ARQ_BITS)),       NOT_IMMEDIATE, askf_word_what_arq_bits  );
-    
-    // INFO: totally valid words to include on the core dic BUT im not sure if i want so
-    UNUSED( askf_word_0branch );
-    UNUSED( askf_word_branch  );
-    
-    NEW_NATIVE_WORD( GET_WID_STR(WID(IF)),          IS_IMMEDIATE, askf_word_if      );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(ELSE)),        IS_IMMEDIATE, askf_word_else    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(THEN)),        IS_IMMEDIATE, askf_word_then    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BEGIN)),       IS_IMMEDIATE, askf_word_begin   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(WHILE)),       IS_IMMEDIATE, askf_word_while   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(REPEAT)),      IS_IMMEDIATE, askf_word_repeat  );
-
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BRACKET_OPEN)),           IS_IMMEDIATE, askf_word_bracket_open    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(BRACKET_CLOSE)),           IS_IMMEDIATE, askf_word_bracket_close   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SINGLE_QUOTE)),           IS_IMMEDIATE, askf_word_single_quote    );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(LITERAL)),     IS_IMMEDIATE, askf_word_literal         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(RLITERAL)),     IS_IMMEDIATE, askf_word_rliteral         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(POSTPONE)),    IS_IMMEDIATE, askf_word_postpone        );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(EVALUATE)),   NOT_IMMEDIATE, askf_word_evaluate        );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(EXECUTE)),    NOT_IMMEDIATE, askf_word_execute         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(COMPILE_COMMA)),   NOT_IMMEDIATE, askf_word_compile_comma   );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(PUSH_RSTACK)),         NOT_IMMEDIATE, askf_word_push_rstack     );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(POP_RSTACK)),         NOT_IMMEDIATE, askf_word_pop_rstack      );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(PEEK_RSTACK)),         NOT_IMMEDIATE, askf_word_peek_rstack     );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(SEE)),         IS_IMMEDIATE, askf_word_see             );
-
-    NEW_NATIVE_WORD( GET_WID_STR(WID(STARTER)),     IS_IMMEDIATE, askf_word_starter         );
-    NEW_NATIVE_WORD( GET_WID_STR(WID(PROGRAM)),     IS_IMMEDIATE, askf_word_program         );
-
-    #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )
-        NEW_NATIVE_WORD( GET_WID_STR(WID(FOREIGN)),      IS_IMMEDIATE, askf_word_foreign        );
-        NEW_NATIVE_WORD( GET_WID_STR(WID(DOTFOREIGN)),    NOT_IMMEDIATE, askf_word_dot_foreign    );
-        NEW_NATIVE_WORD( GET_WID_STR(WID(FREEFOREIGN)), NOT_IMMEDIATE, askf_word_freeforeign    );
-        NEW_NATIVE_WORD( GET_WID_STR(WID(FUNCTION)),    IS_IMMEDIATE, askf_word_function       );
-    #endif
+    FORTH_CORE_WORDS(DICT_GEN)
 }
 
 AskForth_NativeWordRelocation* askf_get_relocation_array( void ) {
     AskForth_NativeWordRelocation* arr = malloc(sizeof(AskForth_NativeWordRelocation) * (MAX_WID+1) );
+    //AskForth_NativeWordRelocation* arr = malloc(sizeof(AskForth_NativeWordRelocation) * MAX_WID );
 
     if ( arr == NULL )
         return arr;
 
-    arr[WID(ALIGNED)].native_address              = (askf_addr_t)askf_word_aligned;
-    arr[WID(ALIGN)].native_address                = (askf_addr_t)askf_word_align;
-    arr[WID(DOT)].native_address                  = (askf_addr_t)askf_word_dot;
-    arr[WID(SOURCE)].native_address               = (askf_addr_t)askf_word_input_source;
-    arr[WID(SOURCEID)].native_address             = (askf_addr_t)askf_word_input_source_id;
-    arr[WID(SOURCEIN)].native_address             = (askf_addr_t)askf_word_input_source_in;
-    arr[WID(BLK)].native_address                  = (askf_addr_t)askf_word_input_source_blk;
-    arr[WID(DEPTH)].native_address                = (askf_addr_t)askf_word_stack_depth;
-    arr[WID(BASE)].native_address                 = (askf_addr_t)askf_word_base;
-    arr[WID(DECIMAL)].native_address              = (askf_addr_t)askf_word_decimal;
-    arr[WID(HEXADECIMAL)].native_address          = (askf_addr_t)askf_word_hexadecimal;
-    arr[WID(OCTAL)].native_address                = (askf_addr_t)askf_word_octal;
-    arr[WID(DOT_STACK)].native_address            = (askf_addr_t)askf_word_dot_stack;
-    arr[WID(DUP)].native_address                  = (askf_addr_t)askf_word_dup;
-    arr[WID(MAYBE_DUP)].native_address            = (askf_addr_t)askf_word_maybe_dup;
-    arr[WID(2DUP)].native_address                 = (askf_addr_t)askf_word_2dup;
-    arr[WID(SWAP)].native_address                 = (askf_addr_t)askf_word_swap;
-    arr[WID(2SWAP)].native_address                = (askf_addr_t)askf_word_2swap;
-    arr[WID(NIP)].native_address                  = (askf_addr_t)askf_word_nip;
-    arr[WID(TUCK)].native_address                 = (askf_addr_t)askf_word_tuck;
-    arr[WID(DROP)].native_address                 = (askf_addr_t)askf_word_drop;
-    arr[WID(2DROP)].native_address                = (askf_addr_t)askf_word_2drop;
-    arr[WID(OVER)].native_address                 = (askf_addr_t)askf_word_over;
-    arr[WID(2OVER)].native_address                = (askf_addr_t)askf_word_2over;
-    arr[WID(NEGATE)].native_address               = (askf_addr_t)askf_word_negate;
-    arr[WID(LIB)].native_address                  = (askf_addr_t)askf_word_lib;
-    arr[WID(FROM)].native_address                 = (askf_addr_t)askf_word_from;
-    arr[WID(FIND)].native_address                 = (askf_addr_t)askf_word_find;
-    arr[WID(SFIND)].native_address                = (askf_addr_t)askf_word_sfind;
-    arr[WID(PARSE_NAME)].native_address           = (askf_addr_t)askf_word_parse_name;
-    arr[WID(FORGET)].native_address               = (askf_addr_t)askf_word_forget;
-    arr[WID(XTFORGET)].native_address             = (askf_addr_t)askf_word_xtforget;
-    arr[WID(WORDS)].native_address                = (askf_addr_t)askf_word_words;
-    arr[WID(ADD)].native_address                  = (askf_addr_t)askf_word_add;
-    arr[WID(MINUS)].native_address                = (askf_addr_t)askf_word_minus;
-    arr[WID(MULTIPLY)].native_address             = (askf_addr_t)askf_word_multiply;
-    arr[WID(SLASHMOD)].native_address             = (askf_addr_t)askf_word_slashmod;
-    arr[WID(EQUALS)].native_address               = (askf_addr_t)askf_word_equals;
-    arr[WID(EQUALS_ZERO)].native_address          = (askf_addr_t)askf_word_equals_zero;
-    arr[WID(LESS_THAN)].native_address            = (askf_addr_t)askf_word_less_than;
-    arr[WID(LESS_THAN_OR_EQUAL)].native_address   = (askf_addr_t)askf_word_less_than_or_equal;
-    arr[WID(LESS_THAN_ZERO)].native_address       = (askf_addr_t)askf_word_less_than_zero;
-    arr[WID(MORE_THAN)].native_address            = (askf_addr_t)askf_word_more_than;
-    arr[WID(MORE_THAN_OR_EQUAL)].native_address   = (askf_addr_t)askf_word_more_than_or_equal;
-    arr[WID(MORE_THAN_ZERO)].native_address       = (askf_addr_t)askf_word_more_than_zero;
-    arr[WID(NOT_EQUAL)].native_address            = (askf_addr_t)askf_word_not_equal;
-    arr[WID(NOT_EQUAL_ZERO)].native_address       = (askf_addr_t)askf_word_not_equal_zero;
-    arr[WID(SIGNED)].native_address               = (askf_addr_t)askf_word_make_stack_signed;
-    arr[WID(UNSIGNED)].native_address             = (askf_addr_t)askf_word_make_stack_unsigned;
-    arr[WID(BITS)].native_address                 = (askf_addr_t)askf_word_bits;
-    arr[WID(WHATBITS)].native_address             = (askf_addr_t)askf_word_whatbits;
-    arr[WID(TYPE)].native_address                 = (askf_addr_t)askf_word_type;
-    arr[WID(STORE)].native_address                = (askf_addr_t)askf_word_store;
-    arr[WID(BYTE_STORE)].native_address           = (askf_addr_t)askf_word_byte_store;
-    arr[WID(LOAD)].native_address                 = (askf_addr_t)askf_word_load_ptr;
-    arr[WID(BYTE_LOAD)].native_address            = (askf_addr_t)askf_word_load_byte_ptr;
-    arr[WID(HERE)].native_address                 = (askf_addr_t)askf_word_here;
-    arr[WID(ALLOT)].native_address                = (askf_addr_t)askf_word_allot;
-    arr[WID(UNUSED)].native_address               = (askf_addr_t)askf_word_unused;
-    arr[WID(PRINT_STRING)].native_address         = (askf_addr_t)askf_word_print_string;
-    arr[WID(STORE_STRING)].native_address         = (askf_addr_t)askf_word_store_string;
-    arr[WID(ERROR_WITH_STRING)].native_address    = (askf_addr_t)askf_word_error_with_string;
-    arr[WID(CR)].native_address                   = (askf_addr_t)askf_word_cr;
-    arr[WID(EMIT)].native_address                 = (askf_addr_t)askf_word_emit;
-    arr[WID(LSHIFT)].native_address               = (askf_addr_t)askf_word_lshift;
-    arr[WID(RSHIFT)].native_address               = (askf_addr_t)askf_word_rshift;
-    arr[WID(XOR)].native_address                  = (askf_addr_t)askf_word_xor;
-    arr[WID(AND)].native_address                  = (askf_addr_t)askf_word_and;
-    arr[WID(ROT)].native_address                  = (askf_addr_t)askf_word_rot;
-    arr[WID(OR)].native_address                   = (askf_addr_t)askf_word_or;
-    arr[WID(INVERT)].native_address               = (askf_addr_t)askf_word_invert;
-    arr[WID(0SP)].native_address                  = (askf_addr_t)askf_word_clearstack;
-    arr[WID(TRUE)].native_address                 = (askf_addr_t)askf_word_true;
-    arr[WID(FALSE)].native_address                = (askf_addr_t)askf_word_false;
-    arr[WID(CELLS)].native_address                = (askf_addr_t)askf_word_cells;
-    arr[WID(CELLS_ADD)].native_address            = (askf_addr_t)askf_word_cell_add;
-    arr[WID(CHARS)].native_address                = (askf_addr_t)askf_word_chars;
-    arr[WID(CHARS_ADD)].native_address            = (askf_addr_t)askf_word_char_add;
-    arr[WID(FILL)].native_address                 = (askf_addr_t)askf_word_fill;
-    arr[WID(COPY)].native_address                 = (askf_addr_t)askf_word_copy;
-    arr[WID(COMMENT_PAREN)].native_address        = (askf_addr_t)askf_word_comment_parenteshis;
-    arr[WID(COMMENT_SLASH)].native_address        = (askf_addr_t)askf_word_comment_slash;
-    arr[WID(FLUSH)].native_address                = (askf_addr_t)askf_word_flush;
-    arr[WID(LIST)].native_address                 = (askf_addr_t)askf_word_list;
-    arr[WID(LOADBLOCK)].native_address            = (askf_addr_t)askf_word_load;
-    arr[WID(BLOCK)].native_address                = (askf_addr_t)askf_word_block;
-    arr[WID(BLOCK_SIZE)].native_address           = (askf_addr_t)askf_word_block_size;
-    arr[WID(LINE)].native_address                 = (askf_addr_t)askf_word_line;
-    arr[WID(A)].native_address                    = (askf_addr_t)askf_word_add_line_toblock;
-    arr[WID(MAX_LINES)].native_address            = (askf_addr_t)askf_word_max_lines;
-
-    #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )
-        arr[WID(INCLUDED)].native_address         = (askf_addr_t)askf_word_included;
-        arr[WID(INCLUDE)].native_address          = (askf_addr_t)askf_word_include;
-    #endif
-    arr[WID(CREATE_WORD)].native_address          = (askf_addr_t)askf_word_create_word;
-    arr[WID(COLON)].native_address                = (askf_addr_t)askf_word_colon;
-    arr[WID(COLON_NONAME)].native_address         = (askf_addr_t)askf_word_colon_noname;
-    arr[WID(SEMICOLON)].native_address            = (askf_addr_t)askf_word_semicolon;
-    arr[WID(IMMEDIATE)].native_address            = (askf_addr_t)askf_word_immediate;
-    arr[WID(IS_IMMEDIATE)].native_address         = (askf_addr_t)askf_word_isimmediate;
-    arr[WID(OPTIMIZE)].native_address             = (askf_addr_t)askf_word_optimize;
-    arr[WID(INLINE)].native_address               = (askf_addr_t)askf_word_inline;
-    arr[WID(DICTIONARY)].native_address           = (askf_addr_t)askf_word_add_dic;
-    arr[WID(FORGET_DICT)].native_address          = (askf_addr_t)askf_word_forget_dic;
-    arr[WID(REMEMBER_DICT)].native_address        = (askf_addr_t)askf_word_remember_dic;
-    arr[WID(PROMOTE_DICT)].native_address         = (askf_addr_t)askf_word_promote_dic;
-    arr[WID(ABORT)].native_address                = (askf_addr_t)askf_word_abort;
-    arr[WID(EXIT)].native_address                 = (askf_addr_t)askf_word_exit;
-    arr[WID(BYE)].native_address                  = (askf_addr_t)askf_word_bye;
-    arr[WID(ISCOMPTIME)].native_address           = (askf_addr_t)askf_word_iscomptime;
-    arr[WID(ISINTERPTIME)].native_address         = (askf_addr_t)askf_word_isinterptime;
-    arr[WID(STATE)].native_address                = (askf_addr_t)askf_word_state;
-    arr[WID(IS_WINDOWS)].native_address           = (askf_addr_t)askf_word_is_sys_windows;
-    arr[WID(IS_LINUX)].native_address             = (askf_addr_t)askf_word_is_sys_linux;
-    arr[WID(WHAT_ARQ_BITS)].native_address        = (askf_addr_t)askf_word_what_arq_bits;
-    arr[WID(LITERAL)].native_address              = (askf_addr_t)askf_word_literal;
-    arr[WID(REFILL)].native_address               = (askf_addr_t)askf_word_refill;
-    arr[WID(IF)].native_address                   = (askf_addr_t)askf_word_if;
-    arr[WID(ELSE)].native_address                 = (askf_addr_t)askf_word_else;
-    arr[WID(THEN)].native_address                 = (askf_addr_t)askf_word_then;
-    arr[WID(BEGIN)].native_address                = (askf_addr_t)askf_word_begin;
-    arr[WID(WHILE)].native_address                = (askf_addr_t)askf_word_while;
-    arr[WID(REPEAT)].native_address               = (askf_addr_t)askf_word_repeat;
-    arr[WID(BRACKET_OPEN)].native_address         = (askf_addr_t)askf_word_bracket_open;
-    arr[WID(BRACKET_CLOSE)].native_address        = (askf_addr_t)askf_word_bracket_close;
-    arr[WID(SINGLE_QUOTE)].native_address         = (askf_addr_t)askf_word_single_quote;
-    arr[WID(LITERAL)].native_address              = (askf_addr_t)askf_word_literal;
-    arr[WID(RLITERAL)].native_address             = (askf_addr_t)askf_word_rliteral;
-    arr[WID(POSTPONE)].native_address             = (askf_addr_t)askf_word_postpone;
-    arr[WID(EVALUATE)].native_address             = (askf_addr_t)askf_word_evaluate;
-    arr[WID(EXECUTE)].native_address              = (askf_addr_t)askf_word_execute;
-    arr[WID(COMPILE_COMMA)].native_address        = (askf_addr_t)askf_word_compile_comma;
-    arr[WID(PUSH_RSTACK)].native_address          = (askf_addr_t)askf_word_push_rstack;
-    arr[WID(POP_RSTACK)].native_address           = (askf_addr_t)askf_word_pop_rstack;
-    arr[WID(PEEK_RSTACK)].native_address          = (askf_addr_t)askf_word_peek_rstack;
-    arr[WID(SEE)].native_address                  = (askf_addr_t)askf_word_see;
-    arr[WID(STARTER)].native_address              = (askf_addr_t)askf_word_starter;
-    arr[WID(PROGRAM)].native_address              = (askf_addr_t)askf_word_program;
-
-    #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )
-        arr[WID(FOREIGN)].native_address          = (askf_addr_t)askf_word_foreign;
-        arr[WID(DOTFOREIGN)].native_address       = (askf_addr_t)askf_word_dot_foreign;
-        arr[WID(FREEFOREIGN)].native_address      = (askf_addr_t)askf_word_freeforeign;
-        arr[WID(FUNCTION)].native_address         = (askf_addr_t)askf_word_function;
-    #endif
-
+    FORTH_CORE_WORDS(RELOC_GEN);
+    
     return arr;
 }
 void askf_free_relocation_array( AskForth_NativeWordRelocation* array ) {

@@ -129,10 +129,15 @@ boolean askf_load_image( AskForthVm* vm, AskForthFooter* footer ) {
 
     askf_addr_t delta = (askf_addr_t)vm->ram->start_ptr;
 
-    vm->lib = (void*)(( (askf_addr_t)header.library_offset ) + delta);
-    vm->shadow_lib = (void*)(( (askf_addr_t)header.shadow_library_offset ) + delta);
-    vm->foreign_manager = (AskForthForeignManager*)(( (askf_addr_t)header.foreign_manager_offset ) + delta);
+    vm->lib = (void*)(( (askf_addr_t)header.library_offset ) + delta );
+    vm->shadow_lib = (void*)(( (askf_addr_t)header.shadow_library_offset ) + delta );
+    vm->foreign_manager = (AskForthForeignManager*)(( (askf_addr_t)header.foreign_manager_offset ) + delta );
 
+    // vm->lib = (void*)header.library_offset;
+    // vm->shadow_lib = (void*)header.shadow_library_offset;
+    // vm->foreign_manager = (AskForthForeignManager*)header.foreign_manager_offset;
+
+    askf_align_ram( vm );
     u8* here = ((u8*)vm->ram->start_ptr) + vm->ram->byte_index;
 
     askf_addr_t read = fread( here, sizeof(u8), ( footer->image_size - header.header_size ) , src );
@@ -141,6 +146,7 @@ boolean askf_load_image( AskForthVm* vm, AskForthFooter* footer ) {
         askf_print_char( '\n' );
         fclose( src );
     }
+    vm->ram->byte_index += read;
 
     ram_manager_relocate_ram( vm );
     return TRUE;
@@ -196,8 +202,6 @@ static boolean _askf_create_new_binary( boolean had_previous_footer, AskForthFoo
         return FALSE;
     }
 
-    ram_manager_relocate_ram( vm );
-
     // write new footer
     new_footer->image_size = image_size;
     if ( fwrite( new_footer, sizeof(AskForthFooter) , 1, f_new_executable ) != 1 ) {
@@ -206,6 +210,7 @@ static boolean _askf_create_new_binary( boolean had_previous_footer, AskForthFoo
     }
 
     fclose( f_new_executable );
+    ram_manager_relocate_ram( vm );
     return TRUE;
 }
 
