@@ -32,9 +32,14 @@ static boolean _stack_invalid_for_addresses() {
 }
 
 static boolean _strequal( ascii* str, ascii* to_compare, u64 len ) {
-    for ( u64 x = 0; x < len; x++ )
+    u64 x;
+
+    for ( x = 0; x <= len; x++ )
         if ( str[x] != to_compare[x] )
             return FALSE;
+
+    if ( len > x )
+        return FALSE;
 
     return TRUE;
 }
@@ -51,134 +56,134 @@ static void _askf_word_failed( ascii* msg, u64 len ) {
 }
 
 #define FORTH_CORE_WORDS_BASE(X) \
-    X( ALIGNED, "ALIGNED", NOT_IMMEDIATE, askf_word_aligned            )     \
-    X( ALIGN, "ALIGN",     NOT_IMMEDIATE, askf_word_align              )     \
-    X( SOURCE, "SOURCE",   NOT_IMMEDIATE, askf_word_input_source       )     \
+    X( ALIGNED, "ALIGNED",      NOT_IMMEDIATE, askf_word_aligned            )     \
+    X( ALIGN, "ALIGN",          NOT_IMMEDIATE, askf_word_align              )     \
+    X( SOURCE, "SOURCE",        NOT_IMMEDIATE, askf_word_input_source       )     \
     X( SOURCEID, "SOURCE-ID",   NOT_IMMEDIATE, askf_word_input_source_id    ) \
-    X( SOURCEIN, ">IN",   NOT_IMMEDIATE, askf_word_input_source_in    ) \
-    X( BLK, "BLK",        NOT_IMMEDIATE, askf_word_input_source_blk   ) \
-    X( REFILL, "REFILL",     NOT_IMMEDIATE, askf_word_refill             ) \
-    X( DOT, ".",        NOT_IMMEDIATE, askf_word_dot                )\
-    X( DEPTH, "depth",     NOT_IMMEDIATE, askf_word_stack_depth        )\
-    X( BASE, "BASE",        NOT_IMMEDIATE, askf_word_base               )\
-    X( DECIMAL, "DECIMAL",     NOT_IMMEDIATE, askf_word_decimal            )\
-    X( HEXADECIMAL, "HEX", NOT_IMMEDIATE, askf_word_hexadecimal        ) \
-    X( OCTAL, "OCTAL",       NOT_IMMEDIATE, askf_word_octal              ) \
-    X( DOT_STACK, ".s" ,   NOT_IMMEDIATE, askf_word_dot_stack          ) \
-    X( DUP, "dup",         NOT_IMMEDIATE, askf_word_dup                )\
-    X( MAYBE_DUP, "?dup" ,   NOT_IMMEDIATE, askf_word_maybe_dup          )\
-    X( 2DUP, "2dup" ,        NOT_IMMEDIATE, askf_word_2dup               )\
-    X( SWAP, "swap" ,        NOT_IMMEDIATE, askf_word_swap               )\
-    X( 2SWAP, "2swap",       NOT_IMMEDIATE, askf_word_2swap              )\
-    X( NIP, "nip",         NOT_IMMEDIATE, askf_word_nip                )\
-    X( TUCK, "tuck",        NOT_IMMEDIATE, askf_word_tuck               )\
-    X( DROP, "drop",        NOT_IMMEDIATE, askf_word_drop               )\
-    X( 2DROP, "2drop",       NOT_IMMEDIATE, askf_word_2drop              )\
-    X( OVER, "over",        NOT_IMMEDIATE, askf_word_over               )\
-    X( 2OVER, "2over",       NOT_IMMEDIATE, askf_word_2over              )\
-    X( NEGATE, "negate",      NOT_IMMEDIATE, askf_word_negate             )\
-    X( LIB, "LIB",         NOT_IMMEDIATE, askf_word_lib                )\
-    X( FROM, "[FROM]",       IS_IMMEDIATE, askf_word_from               )\
-    X( FIND, "[FIND]",       IS_IMMEDIATE, askf_word_find               )\
-    X( SFIND, "FIND",        NOT_IMMEDIATE, askf_word_sfind              )\
-    X( FORGET, "[FORGET]",     IS_IMMEDIATE, askf_word_forget             )\
+    X( SOURCEIN, ">IN",         NOT_IMMEDIATE, askf_word_input_source_in    ) \
+    X( BLK, "BLK",              NOT_IMMEDIATE, askf_word_input_source_blk   ) \
+    X( REFILL, "REFILL",        NOT_IMMEDIATE, askf_word_refill             ) \
+    X( DOT, ".",                NOT_IMMEDIATE, askf_word_dot                )\
+    X( DEPTH, "depth",          NOT_IMMEDIATE, askf_word_stack_depth        )\
+    X( BASE, "BASE",            NOT_IMMEDIATE, askf_word_base               )\
+    X( DECIMAL, "DECIMAL",      NOT_IMMEDIATE, askf_word_decimal            )\
+    X( HEXADECIMAL, "HEX",      NOT_IMMEDIATE, askf_word_hexadecimal        ) \
+    X( OCTAL, "OCTAL",          NOT_IMMEDIATE, askf_word_octal              ) \
+    X( DOT_STACK, ".s" ,        NOT_IMMEDIATE, askf_word_dot_stack          ) \
+    X( DUP, "dup",              NOT_IMMEDIATE, askf_word_dup                )\
+    X( MAYBE_DUP, "?dup" ,      NOT_IMMEDIATE, askf_word_maybe_dup          )\
+    X( 2DUP, "2dup" ,           NOT_IMMEDIATE, askf_word_2dup               )\
+    X( SWAP, "swap" ,           NOT_IMMEDIATE, askf_word_swap               )\
+    X( 2SWAP, "2swap",          NOT_IMMEDIATE, askf_word_2swap              )\
+    X( NIP, "nip",              NOT_IMMEDIATE, askf_word_nip                )\
+    X( TUCK, "tuck",            NOT_IMMEDIATE, askf_word_tuck               )\
+    X( DROP, "drop",            NOT_IMMEDIATE, askf_word_drop               )\
+    X( 2DROP, "2drop",          NOT_IMMEDIATE, askf_word_2drop              )\
+    X( OVER, "over",            NOT_IMMEDIATE, askf_word_over               )\
+    X( 2OVER, "2over",          NOT_IMMEDIATE, askf_word_2over              )\
+    X( NEGATE, "negate",        NOT_IMMEDIATE, askf_word_negate             )\
+    X( LIB, "LIB",              NOT_IMMEDIATE, askf_word_lib                )\
+    X( FROM, "[FROM]",          IS_IMMEDIATE, askf_word_from               )\
+    X( FIND, "[FIND]",          IS_IMMEDIATE, askf_word_find               )\
+    X( SFIND, "FIND",           NOT_IMMEDIATE, askf_word_sfind              )\
+    X( FORGET, "[FORGET]",      IS_IMMEDIATE, askf_word_forget             )\
     X( XTFORGET, "FORGET",      NOT_IMMEDIATE, askf_word_xtforget           )\
     X( PARSE_NAME, "PARSE-NAME",  NOT_IMMEDIATE, askf_word_parse_name         )\
-    X( WORDS, "words:",      NOT_IMMEDIATE, askf_word_words              )\
-    X( ADD, "+",           NOT_IMMEDIATE, askf_word_add                )\
-    X( MINUS, "-",           NOT_IMMEDIATE, askf_word_minus              )\
+    X( WORDS, "words:",         NOT_IMMEDIATE, askf_word_words              )\
+    X( ADD, "+",                NOT_IMMEDIATE, askf_word_add                )\
+    X( MINUS, "-",              NOT_IMMEDIATE, askf_word_minus              )\
     X( MULTIPLY, "*",           NOT_IMMEDIATE, askf_word_multiply           )\
     X( SLASHMOD, "/mod",        NOT_IMMEDIATE, askf_word_slashmod           )\
-    X( EQUALS, "=",           NOT_IMMEDIATE, askf_word_equals             )\
-    X( EQUALS_ZERO, "0=",          NOT_IMMEDIATE, askf_word_equals_zero        )\
-    X( LESS_THAN, "<",           NOT_IMMEDIATE, askf_word_less_than          )\
-    X( LESS_THAN_OR_EQUAL, "<=",          NOT_IMMEDIATE, askf_word_less_than_or_equal )\
-    X( LESS_THAN_ZERO, "0<",          NOT_IMMEDIATE, askf_word_less_than_zero     )\
-    X( MORE_THAN, ">",           NOT_IMMEDIATE, askf_word_more_than          )\
-    X( MORE_THAN_OR_EQUAL, ">=",          NOT_IMMEDIATE, askf_word_more_than_or_equal )\
-    X( MORE_THAN_ZERO, "0>",          NOT_IMMEDIATE, askf_word_more_than_zero     )\
-    X( NOT_EQUAL, "<>",          NOT_IMMEDIATE, askf_word_not_equal          )\
-    X( NOT_EQUAL_ZERO, "0<>",         NOT_IMMEDIATE, askf_word_not_equal_zero     )\
-    X( SIGNED, "SIGNED",      NOT_IMMEDIATE, askf_word_make_stack_signed  )\
+    X( EQUALS, "=",             NOT_IMMEDIATE, askf_word_equals             )\
+    X( EQUALS_ZERO, "0=",       NOT_IMMEDIATE, askf_word_equals_zero        )\
+    X( LESS_THAN, "<",          NOT_IMMEDIATE, askf_word_less_than          )\
+    X( LESS_THAN_OR_EQUAL, "<=", NOT_IMMEDIATE, askf_word_less_than_or_equal )\
+    X( LESS_THAN_ZERO, "0<",    NOT_IMMEDIATE, askf_word_less_than_zero     )\
+    X( MORE_THAN, ">",          NOT_IMMEDIATE, askf_word_more_than          )\
+    X( MORE_THAN_OR_EQUAL, ">=", NOT_IMMEDIATE, askf_word_more_than_or_equal )\
+    X( MORE_THAN_ZERO, "0>",    NOT_IMMEDIATE, askf_word_more_than_zero     )\
+    X( NOT_EQUAL, "<>",         NOT_IMMEDIATE, askf_word_not_equal          )\
+    X( NOT_EQUAL_ZERO, "0<>",   NOT_IMMEDIATE, askf_word_not_equal_zero     )\
+    X( SIGNED, "SIGNED",        NOT_IMMEDIATE, askf_word_make_stack_signed  )\
     X( UNSIGNED, "UNSIGNED",    NOT_IMMEDIATE, askf_word_make_stack_unsigned )\
-    X( BITS, "BITS",        NOT_IMMEDIATE, askf_word_bits               )\
+    X( BITS, "BITS",            NOT_IMMEDIATE, askf_word_bits               )\
     X( WHATBITS, "?BITS",       NOT_IMMEDIATE, askf_word_whatbits           )\
-    X( TYPE, "TYPE",        NOT_IMMEDIATE, askf_word_type               )\
-    X( STORE, "!",           NOT_IMMEDIATE, askf_word_store              )\
-    X( BYTE_STORE, "c!",          NOT_IMMEDIATE, askf_word_byte_store         )\
-    X( LOAD, "@",           NOT_IMMEDIATE, askf_word_load_ptr           )\
-    X( BYTE_LOAD, "c@",          NOT_IMMEDIATE, askf_word_load_byte_ptr      )\
-    X( HERE, "HERE",        NOT_IMMEDIATE, askf_word_here               )\
-    X( ALLOT, "ALLOT",       NOT_IMMEDIATE, askf_word_allot              )\
-    X( UNUSED, "UNUSED",      NOT_IMMEDIATE, askf_word_unused             )\
-    X( PRINT_STRING, ".\"",          IS_IMMEDIATE, askf_word_print_string       )\
-    X( STORE_STRING, "s\"",          IS_IMMEDIATE, askf_word_store_string       )\
-    X( ERROR_WITH_STRING, "error\"" ,      IS_IMMEDIATE, askf_word_error_with_string  )\
-    X( CR, "cr",          NOT_IMMEDIATE, askf_word_cr                 )\
-    X( EMIT, "EMIT",        NOT_IMMEDIATE, askf_word_emit               )\
+    X( TYPE, "TYPE",            NOT_IMMEDIATE, askf_word_type               )\
+    X( STORE, "!",              NOT_IMMEDIATE, askf_word_store              )\
+    X( BYTE_STORE, "c!",        NOT_IMMEDIATE, askf_word_byte_store         )\
+    X( LOAD, "@",               NOT_IMMEDIATE, askf_word_load_ptr           )\
+    X( BYTE_LOAD, "c@",         NOT_IMMEDIATE, askf_word_load_byte_ptr      )\
+    X( HERE, "HERE",            NOT_IMMEDIATE, askf_word_here               )\
+    X( ALLOT, "ALLOT",          NOT_IMMEDIATE, askf_word_allot              )\
+    X( UNUSED, "UNUSED",        NOT_IMMEDIATE, askf_word_unused             )\
+    X( PRINT_STRING, ".\"",     IS_IMMEDIATE, askf_word_print_string       )\
+    X( STORE_STRING, "s\"",     IS_IMMEDIATE, askf_word_store_string       )\
+    X( ERROR_WITH_STRING, "error\"" , IS_IMMEDIATE, askf_word_error_with_string  )\
+    X( CR, "cr",                NOT_IMMEDIATE, askf_word_cr                 )\
+    X( EMIT, "EMIT",            NOT_IMMEDIATE, askf_word_emit               )\
     \
-    X( LSHIFT, "lshift",      NOT_IMMEDIATE, askf_word_lshift             )\
-    X( RSHIFT, "rshift",      NOT_IMMEDIATE, askf_word_rshift             )\
-    X( XOR, "xor",         NOT_IMMEDIATE, askf_word_xor                )\
-    X( AND, "and",         NOT_IMMEDIATE, askf_word_and                )\
-    X( ROT, "rot",         NOT_IMMEDIATE, askf_word_rot                )\
-    X( OR, "or",          NOT_IMMEDIATE, askf_word_or                 )\
-    X( INVERT, "invert",      NOT_IMMEDIATE, askf_word_invert             )\
-    X( 0SP, "0SP",         NOT_IMMEDIATE, askf_word_clearstack         )\
-    X( TRUE, "TRUE",        NOT_IMMEDIATE, askf_word_true               )\
-    X( FALSE, "FALSE",       NOT_IMMEDIATE, askf_word_false              )\
+    X( LSHIFT, "lshift",        NOT_IMMEDIATE, askf_word_lshift             )\
+    X( RSHIFT, "rshift",        NOT_IMMEDIATE, askf_word_rshift             )\
+    X( XOR, "xor",              NOT_IMMEDIATE, askf_word_xor                )\
+    X( AND, "and",              NOT_IMMEDIATE, askf_word_and                )\
+    X( ROT, "rot",              NOT_IMMEDIATE, askf_word_rot                )\
+    X( OR, "or",                NOT_IMMEDIATE, askf_word_or                 )\
+    X( INVERT, "invert",        NOT_IMMEDIATE, askf_word_invert             )\
+    X( 0SP, "0SP",              NOT_IMMEDIATE, askf_word_clearstack         )\
+    X( TRUE, "TRUE",            NOT_IMMEDIATE, askf_word_true               )\
+    X( FALSE, "FALSE",          NOT_IMMEDIATE, askf_word_false              )\
     \
-    X( CELLS, "cells",       NOT_IMMEDIATE, askf_word_cells              )\
-    X( CELLS_ADD, "cell+",       NOT_IMMEDIATE, askf_word_cell_add           )\
-    X( CHARS, "chars",       NOT_IMMEDIATE, askf_word_chars              )\
-    X( CHARS_ADD, "char+",       NOT_IMMEDIATE, askf_word_char_add           )\
-    X( FILL, "FILL",        NOT_IMMEDIATE, askf_word_fill               )\
-    X( COPY, "COPY",        NOT_IMMEDIATE, askf_word_copy               )\
-    X( COMMENT_PAREN, "(",            IS_IMMEDIATE, askf_word_comment_parenteshis )\
-    X( COMMENT_SLASH, "\\",           IS_IMMEDIATE, askf_word_comment_slash      )\
+    X( CELLS, "cells",          NOT_IMMEDIATE, askf_word_cells              )\
+    X( CELLS_ADD, "cell+",      NOT_IMMEDIATE, askf_word_cell_add           )\
+    X( CHARS, "chars",          NOT_IMMEDIATE, askf_word_chars              )\
+    X( CHARS_ADD, "char+",      NOT_IMMEDIATE, askf_word_char_add           )\
+    X( FILL, "FILL",            NOT_IMMEDIATE, askf_word_fill               )\
+    X( COPY, "COPY",            NOT_IMMEDIATE, askf_word_copy               )\
+    X( COMMENT_PAREN, "(",      IS_IMMEDIATE, askf_word_comment_parenteshis )\
+    X( COMMENT_SLASH, "\\",     IS_IMMEDIATE, askf_word_comment_slash      )\
     \
-    X( CREATE_WORD, "CREATE-WORD",     NOT_IMMEDIATE, askf_word_create_word    )\
-    X( COLON, ":",               NOT_IMMEDIATE, askf_word_colon          )\
-    X( COLON_NONAME, ":NONAME",         NOT_IMMEDIATE, askf_word_colon_noname   )\
-    X( SEMICOLON, ";",                IS_IMMEDIATE, askf_word_semicolon      )\
-    X( IMMEDIATE, "IMMEDIATE",        IS_IMMEDIATE, askf_word_immediate      )\
-    X( IS_IMMEDIATE, "?IMMEDIATE",      NOT_IMMEDIATE, askf_word_isimmediate    )\
-    X( OPTIMIZE, "OPTIMIZE",         IS_IMMEDIATE, askf_word_optimize       )\
+    X( CREATE_WORD, "CREATE-WORD", NOT_IMMEDIATE, askf_word_create_word    )\
+    X( COLON, ":",                 NOT_IMMEDIATE, askf_word_colon          )\
+    X( COLON_NONAME, ":NONAME",    NOT_IMMEDIATE, askf_word_colon_noname   )\
+    X( SEMICOLON, ";",             IS_IMMEDIATE, askf_word_semicolon      )\
+    X( IMMEDIATE, "IMMEDIATE",     IS_IMMEDIATE, askf_word_immediate      )\
+    X( IS_IMMEDIATE, "?IMMEDIATE", NOT_IMMEDIATE, askf_word_isimmediate    )\
+    X( OPTIMIZE, "OPTIMIZE",       IS_IMMEDIATE, askf_word_optimize       )\
     X( INLINE, "INLINE",           IS_IMMEDIATE, askf_word_inline         )\
-    X( DICTIONARY, "DICTIONARY",      NOT_IMMEDIATE, askf_word_add_dic        )\
-    X( FORGET_DICT, "FORGET_DICT",     NOT_IMMEDIATE, askf_word_forget_dic     )\
-    X( REMEMBER_DICT, "REMEMBER_DICT",   NOT_IMMEDIATE, askf_word_remember_dic   )\
-    X( PROMOTE_DICT, "PROMOTE_DICT",    NOT_IMMEDIATE, askf_word_promote_dic    )\
-    X( ABORT, "ABORT",           NOT_IMMEDIATE, askf_word_abort          )\
-    X( EXIT, "EXIT",             IS_IMMEDIATE, askf_word_exit           )\
-    X( BYE, "bye",             NOT_IMMEDIATE, askf_word_bye            )\
-    X( ISCOMPTIME, "?COMPTIME",       NOT_IMMEDIATE, askf_word_iscomptime     )\
-    X( ISINTERPTIME, "?INTERPTIME",     NOT_IMMEDIATE, askf_word_isinterptime   )\
-    X( STATE, "STATE",           NOT_IMMEDIATE, askf_word_state          )\
+    X( DICTIONARY, "DICTIONARY",   NOT_IMMEDIATE, askf_word_add_dic        )\
+    X( FORGET_DICT, "FORGET_DICT", NOT_IMMEDIATE, askf_word_forget_dic     )\
+    X( REMEMBER_DICT, "REMEMBER_DICT", NOT_IMMEDIATE, askf_word_remember_dic   )\
+    X( PROMOTE_DICT, "PROMOTE_DICT", NOT_IMMEDIATE, askf_word_promote_dic    )\
+    X( ABORT, "ABORT",             NOT_IMMEDIATE, askf_word_abort          )\
+    X( EXIT, "EXIT",               IS_IMMEDIATE, askf_word_exit           )\
+    X( BYE, "bye",                 NOT_IMMEDIATE, askf_word_bye            )\
+    X( ISCOMPTIME, "?COMPTIME",    NOT_IMMEDIATE, askf_word_iscomptime     )\
+    X( ISINTERPTIME, "?INTERPTIME", NOT_IMMEDIATE, askf_word_isinterptime   )\
+    X( STATE, "STATE",             NOT_IMMEDIATE, askf_word_state          )\
     X( IS_WINDOWS, "?SYSTEM-WINDOWS", NOT_IMMEDIATE, askf_word_is_sys_windows )\
-    X( IS_LINUX, "?SYSTEM-LINUX",   NOT_IMMEDIATE, askf_word_is_sys_linux   )\
-    X( WHAT_ARQ_BITS, "?ARQ-BITS",       NOT_IMMEDIATE, askf_word_what_arq_bits  )\
+    X( IS_LINUX, "?SYSTEM-LINUX",  NOT_IMMEDIATE, askf_word_is_sys_linux   )\
+    X( WHAT_ARQ_BITS, "?ARQ-BITS", NOT_IMMEDIATE, askf_word_what_arq_bits  )\
     \
     X( IF, "IF",          IS_IMMEDIATE, askf_word_if      )\
-    X( ELSE, "ELSE",        IS_IMMEDIATE, askf_word_else    )\
-    X( THEN, "THEN",        IS_IMMEDIATE, askf_word_then    )\
-    X( BEGIN, "BEGIN",       IS_IMMEDIATE, askf_word_begin   )\
-    X( WHILE, "WHILE",       IS_IMMEDIATE, askf_word_while   )\
-    X( REPEAT, "REPEAT",      IS_IMMEDIATE, askf_word_repeat  )\
+    X( ELSE, "ELSE",      IS_IMMEDIATE, askf_word_else    )\
+    X( THEN, "THEN",      IS_IMMEDIATE, askf_word_then    )\
+    X( BEGIN, "BEGIN",    IS_IMMEDIATE, askf_word_begin   )\
+    X( WHILE, "WHILE",    IS_IMMEDIATE, askf_word_while   )\
+    X( REPEAT, "REPEAT",  IS_IMMEDIATE, askf_word_repeat  )\
     \
-    X( BRACKET_OPEN, "[",           IS_IMMEDIATE, askf_word_bracket_open    )\
-    X( BRACKET_CLOSE, "]",           IS_IMMEDIATE, askf_word_bracket_close   )\
-    X( SINGLE_QUOTE, "'",           IS_IMMEDIATE, askf_word_single_quote    )\
-    X( LITERAL, "LITERAL",     IS_IMMEDIATE, askf_word_literal         )\
-    X( RLITERAL, "RLITERAL",     IS_IMMEDIATE, askf_word_rliteral         )\
+    X( BRACKET_OPEN, "[",       IS_IMMEDIATE, askf_word_bracket_open    )\
+    X( BRACKET_CLOSE, "]",      IS_IMMEDIATE, askf_word_bracket_close   )\
+    X( SINGLE_QUOTE, "'",       IS_IMMEDIATE, askf_word_single_quote    )\
+    X( LITERAL, "LITERAL",      IS_IMMEDIATE, askf_word_literal         )\
+    X( RLITERAL, "RLITERAL",    IS_IMMEDIATE, askf_word_rliteral         )\
     X( POSTPONE, "POSTPONE",    IS_IMMEDIATE, askf_word_postpone        )\
-    X( EVALUATE, "EVALUATE",   NOT_IMMEDIATE, askf_word_evaluate        )\
-    X( EXECUTE, "EXECUTE",    NOT_IMMEDIATE, askf_word_execute         )\
+    X( EVALUATE, "EVALUATE",    NOT_IMMEDIATE, askf_word_evaluate        )\
+    X( EXECUTE, "EXECUTE",      NOT_IMMEDIATE, askf_word_execute         )\
     X( COMPILE_COMMA, "COMPILE,",   NOT_IMMEDIATE, askf_word_compile_comma   )\
-    X( PUSH_RSTACK, ">R",         NOT_IMMEDIATE, askf_word_push_rstack     )\
-    X( POP_RSTACK, "R>",         NOT_IMMEDIATE, askf_word_pop_rstack      )\
-    X( PEEK_RSTACK, "R@",         NOT_IMMEDIATE, askf_word_peek_rstack     )\
-    X( SEE, "see",         IS_IMMEDIATE, askf_word_see             )\
+    X( PUSH_RSTACK, ">R",       NOT_IMMEDIATE, askf_word_push_rstack     )\
+    X( POP_RSTACK, "R>",        NOT_IMMEDIATE, askf_word_pop_rstack      )\
+    X( PEEK_RSTACK, "R@",       NOT_IMMEDIATE, askf_word_peek_rstack     )\
+    X( SEE, "see",              IS_IMMEDIATE, askf_word_see             )\
     \
     X( STARTER, "STARTER",     IS_IMMEDIATE, askf_word_starter         )\
     X( PROGRAM, "PROGRAM",     IS_IMMEDIATE, askf_word_program         )\
@@ -187,23 +192,21 @@ static void _askf_word_failed( ascii* msg, u64 len ) {
 #define FORTH_CORE_WORDS_OS(X) \
     /* block words */  \
     /* TODO: remove native block words for forth equivalent implementation*/ \
-    X( FLUSH, "FLUSH",       NOT_IMMEDIATE, askf_word_flush              )\
-    X( LIST, "LIST",        NOT_IMMEDIATE, askf_word_list               )\
-    X( LOADBLOCK, "LOAD",        NOT_IMMEDIATE, askf_word_load               )\
-    X( BLOCK, "BLOCK",       NOT_IMMEDIATE, askf_word_block              )\
+    X( FLUSH, "FLUSH",          NOT_IMMEDIATE, askf_word_flush              )\
+    X( LIST, "LIST",            NOT_IMMEDIATE, askf_word_list               )\
+    X( LOADBLOCK, "LOAD",       NOT_IMMEDIATE, askf_word_load               )\
+    X( BLOCK, "BLOCK",          NOT_IMMEDIATE, askf_word_block              )\
     X( BLOCK_SIZE, "BLOCK-SIZE",  NOT_IMMEDIATE, askf_word_block_size         )\
-    X( LINE, "LINE",        NOT_IMMEDIATE, askf_word_line               )\
-    X( A, "a",           NOT_IMMEDIATE, askf_word_add_line_toblock   )\
-    X( MAX_LINES, "MAX-LINES",   NOT_IMMEDIATE, askf_word_max_lines          )\
-    \
+    X( LINE, "LINE",            NOT_IMMEDIATE, askf_word_line               )\
+    X( A, "a",                  NOT_IMMEDIATE, askf_word_add_line_toblock   )\
+    X( MAX_LINES, "MAX-LINES",  NOT_IMMEDIATE, askf_word_max_lines          )\
     /* TODO: remove native include words for forth equivalent implementation */   \
-    X( INCLUDED, "INCLUDED",        NOT_IMMEDIATE, askf_word_included   )\
-    X( INCLUDE, "INCLUDE",         NOT_IMMEDIATE, askf_word_include    )\
-    \
+    X( INCLUDED, "INCLUDED",    NOT_IMMEDIATE, askf_word_included   )\
+    X( INCLUDE, "INCLUDE",      NOT_IMMEDIATE, askf_word_include    )\
     X( FOREIGN, "FOREIGN",      IS_IMMEDIATE, askf_word_foreign        )\
-    X( DOTFOREIGN, ".FOREIGN",    NOT_IMMEDIATE, askf_word_dot_foreign    )\
+    X( DOTFOREIGN, ".FOREIGN",  NOT_IMMEDIATE, askf_word_dot_foreign    )\
     X( FREEFOREIGN, "FREEFOREIGN", NOT_IMMEDIATE, askf_word_freeforeign    )\
-    X( FUNCTION, "FUNCTION:",    IS_IMMEDIATE, askf_word_function       )\
+    X( FUNCTION, "FUNCTION:",   IS_IMMEDIATE, askf_word_function       )\
 
 #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )    
     #define FORTH_CORE_WORDS(X)   FORTH_CORE_WORDS_BASE(X) FORTH_CORE_WORDS_OS(X)
@@ -3667,7 +3670,6 @@ ascii* str_names_table[MAX_WID] = {
 #define RELOC_GEN( name, str, imm, func ) \
     arr[WID_##name].native_address = (askf_addr_t)func;
 
-
 #define GET_WID_STR(wid)  (str_names_table[(wid)])
 
 ascii* askf_get_wid_word_address( askf_addr_t wid ) {
@@ -3704,8 +3706,7 @@ void askf_add_core_words( void ) {
 }
 
 AskForth_NativeWordRelocation* askf_get_relocation_array( void ) {
-    AskForth_NativeWordRelocation* arr = malloc(sizeof(AskForth_NativeWordRelocation) * (MAX_WID+1) );
-    //AskForth_NativeWordRelocation* arr = malloc(sizeof(AskForth_NativeWordRelocation) * MAX_WID );
+    AskForth_NativeWordRelocation* arr = malloc(sizeof(AskForth_NativeWordRelocation) * MAX_WID );
 
     if ( arr == NULL )
         return arr;
