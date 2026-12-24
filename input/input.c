@@ -35,6 +35,17 @@ void askf_read_input_blocking( AskForthVm* vm  ) {
     #endif
 }
 
+boolean askf_inject_to_input_buffer( ascii* str, u64 len, AskForthVm* vm ) {
+    if ( vm->input_buffer->index + len >= vm->input_buffer->capacity )
+        return FALSE;
+
+    COPY( str, (vm->input_buffer->base + vm->input_buffer->index), len );
+    vm->input_buffer->index += len;
+    vm->istack->sources[0].in_max = vm->input_buffer->index;
+    *(vm->input_buffer->base + vm->input_buffer->index) = '\0';
+    return TRUE;
+}
+
 u32 askf_read_input_blocking_tobuff( AskForthVm* vm, ascii* buffer, u64 cap ) {
     UNUSED( vm );
     #if defined( TARGET_LINUX )

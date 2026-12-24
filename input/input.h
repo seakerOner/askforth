@@ -4,6 +4,7 @@
 //#include "../stack/stack.h"
 
 void askf_read_input_blocking( AskForthVm* vm  );
+boolean askf_inject_to_input_buffer( ascii* str, u64 len, AskForthVm* vm );
 
 u32 askf_read_input_blocking_tobuff( AskForthVm* vm, ascii* buffer, u64 cap );
 

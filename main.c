@@ -135,6 +135,7 @@ int main( void ) {
 
     if ( askf_image_is_available() ) {
         askf_set_recoverable_blob_offset( &vm );
+        askf_addr_t delta = (askf_addr_t)vm.ram->start_ptr;
         AskForthFooter* bin_footer = askf_get_footer();
         if ( !askf_load_image( &vm, bin_footer ) ) {
             askf_print( ( ascii* )"Failed to load program image.. aborting", 39 );
@@ -142,9 +143,14 @@ int main( void ) {
             return 1;
         } 
 
-        if ( bin_footer->has_starter ) 
+        if ( bin_footer->has_starter ) {
+            askf_addr_t starter_addr = bin_footer->starter_offset + delta;
+            AskForth_Cell cell = askf_new_cell_payload(vm.stack);
+            cell.val._addr_t = starter_addr;
+            askf_stack_push( &cell, vm.stack );
+            askf_inject_to_input_buffer( FSTR("EXECUTE bye\n"), 12, &vm );
             goto starter_path; 
-        else   {
+        } else {
             askf_print( ( ascii* )"AskForth image loaded\n", 22 );
             goto main_path;
         }
@@ -157,7 +163,7 @@ int main( void ) {
     }
 
     starter_path:
-        // inject starter word and execute
+        askf_exec( &vm );
         goto forth_end;
 
     // normal forth execution if no starter word was declared
