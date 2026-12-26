@@ -121,22 +121,22 @@ FUNCTION: fflush  ( u64 -- u64 )                    foreign
     [ ?SYSTEM-LINUX   ] [IF] swap 0 -rot   [THEN]
     [ ?SYSTEM-WINDOWS ] [IF] rot drop swap [THEN]
 
-    freopen 0= IF ERRNO ELSE 0 THEN ;
+    [FROM] foreign [FIND] freopen RLITERAL EXECUTE 0= IF ERRNO ELSE 0 THEN ;
 
 \ ior is 0 if successful or returns error number from the OS
 :core CLOSE-FILE  ( fileid -- ior )
-    fclose 0= IF 0 ELSE ERRNO THEN ;
+    [FROM] foreign [FIND] fclose RLITERAL EXECUTE 0= IF 0 ELSE ERRNO THEN ;
 
 :core CREATE-FILE  ( c-addr u fam -- fileid ior )
-    nip swap  [ ?SYSTEM-WINDOWS ] [IF] dup >R         [THEN] W/O fopen 
+    nip swap  [ ?SYSTEM-WINDOWS ] [IF] dup >R         [THEN] W/O [FROM] foreign [FIND] fopen RLITERAL EXECUTE
     dup 0= IF [ ?SYSTEM-WINDOWS ] [IF] R> drop        [THEN] ERRNO EXIT THEN
     tuck swap [ ?SYSTEM-WINDOWS ] [IF] R> -rot 0 -rot [THEN] MODE-FILE ;
 
 :core DELETE-FILE  ( c-addr u -- ior )
-    drop remove 0= IF 0 ELSE ERRNO THEN ;
+    drop [FROM] foreign [FIND] remove RLITERAL EXECUTE 0= IF 0 ELSE ERRNO THEN ;
 
 :core FILE-POSITION ( fileid -- ud ior )
-    ftell dup -1 = IF ERRNO THEN 0 ;
+    [FROM] foreign [FIND] ftell RLITERAL EXECUTE dup -1 = IF ERRNO THEN 0 ;
 
 :core FILE-SIZE ( fileid -- ud ior )
     dup FILE-POSITION   0<> IF   nip ERRNO EXIT THEN
@@ -144,13 +144,13 @@ FUNCTION: fflush  ( u64 -- u64 )                    foreign
     swap \ preserve original file position back on the stack
 
     \ 2 is the magical number for SEEK_END macro on C
-    dup 0 2 fseek       0<> IF   nip ERRNO EXIT THEN
+    dup 0 2 [FROM] foreign [FIND] fseek RLITERAL EXECUTE 0<> IF   nip ERRNO EXIT THEN
 
     dup FILE-POSITION   0<> IF 2drop ERRNO EXIT THEN
 
     \ setting back to the original file position.
     \ 0 is the magical number for SEEK_SET macro on C
-    -rot swap 0 fseek   0<> IF       ERRNO EXIT THEN 0 ;
+    -rot swap 0 [FROM] foreign [FIND] fseek RLITERAL EXECUTE 0<> IF       ERRNO EXIT THEN 0 ;
 
 \ TODO: decide how to go about this
 \ :core FILE-STATUS ( c-addr u -- x ior )
@@ -163,10 +163,10 @@ FUNCTION: fflush  ( u64 -- u64 )                    foreign
    ----------------------------------------------------------------------------------------------------------------------------------------- }
 
 :core FLUSH-FILE ( fileid -- ior )
-    fflush 0<> IF ERRNO THEN 0 ;
+    [FROM] foreign [FIND] fflush RLITERAL EXECUTE 0<> IF ERRNO THEN 0 ;
 
 :core OPEN-FILE ( c-addr u fam -- fileid ior )
-    nip fopen dup 0= IF ERRNO ELSE 0 THEN ;
+    nip [FROM] foreign [FIND] fopen RLITERAL EXECUTE dup 0= IF ERRNO ELSE 0 THEN ;
 
 :core READ-FILE ( c-addr u1 fileid -- u2 ior )
     dup  FILE-POSITION 0<> 
@@ -179,10 +179,10 @@ FUNCTION: fflush  ( u64 -- u64 )                    foreign
 
     1 chars -rot
     ( c-addr size u1 fileid )
-    dup >R fread 
+    dup >R [FROM] foreign [FIND] fread RLITERAL EXECUTE
 
     \ check for error on stream
-    R> ferror 0<> IF ERRNO ELSE 0 THEN ;
+    R> [FROM] foreign [FIND] ferror RLITERAL EXECUTE 0<> IF ERRNO ELSE 0 THEN ;
 
 :core READ-LINE ( c-addr u1 fileid -- u2 flag ior ) 
     dup  FILE-POSITION 0<> 
@@ -195,12 +195,12 @@ FUNCTION: fflush  ( u64 -- u64 )                    foreign
 
     0 BEGIN 
         over
-        fgetc CASE
+        [FROM] foreign [FIND] fgetc RLITERAL EXECUTE CASE
             #10 (  LF ) OF nip nip nip TRUE 0 UNCASE EXIT ENDOF
             #13 (  CR ) OF over 
-                        fgetc dup 
+                        [FROM] foreign [FIND] fgetc RLITERAL EXECUTE dup 
                             #10 = IF drop nip nip nip TRUE 0 UNCASE EXIT ELSE 
-                                    over ungetc 
+                                    over [FROM] foreign [FIND] ungetc RLITERAL EXECUTE
                                     -1 = IF nip nip nip FALSE ERRNO UNCASE EXIT THEN
                                 THEN
                        ENDOF
@@ -216,25 +216,25 @@ FUNCTION: fflush  ( u64 -- u64 )                    foreign
     AGAIN ;
 
 :core RENAME-FILE ( c-addr1 u1 c-addr2 u2 -- ior ) 
-    drop nip rename 0<> IF ERRNO ELSE 0 THEN ;
+    drop nip [FROM] foreign [FIND] rename RLITERAL EXECUTE 0<> IF ERRNO ELSE 0 THEN ;
 
 :core REPOSITION-FILE ( ud fileid -- ior ) 
     dup FILE-SIZE 0<> IF 2drop drop ERRNO EXIT THEN
     >R over R>      > IF 2drop #22 ( ERRNO for Invalid Argument ) EXIT THEN 
 
-    swap 0 fseek 0<> IF ERRNO ELSE 0 THEN ;
+    swap 0 [FROM] foreign [FIND] fseek RLITERAL EXECUTE 0<> IF ERRNO ELSE 0 THEN ;
 
 :core RESIZE-FILE ( ud fileid -- ior ) 
     dup FLUSH-FILE drop
 
     [ ?SYSTEM-LINUX ]   [IF]
-        fileno dup     -1 = IF 2drop ERRNO EXIT THEN
-        swap ftruncate  0<> IF ERRNO ELSE 0 THEN
+        [FROM] foreign [FIND] fileno RLITERAL EXECUTE dup     -1 = IF 2drop ERRNO EXIT THEN
+        swap [FROM] foreign [FIND] ftruncate RLITERAL EXECUTE 0<> IF ERRNO ELSE 0 THEN
     [THEN]
 
     [ ?SYSTEM-WINDOWS ] [IF]
-        _fileno dup     -1 = IF 2drop ERRNO EXIT THEN 
-        swap _chsize_s   0<> IF ERRNO ELSE 0 THEN
+        [FROM] foreign [FIND] _fileno RLITERAL EXECUTE dup     -1 = IF 2drop ERRNO EXIT THEN 
+        swap [FROM] foreign [FIND] _chsize_s RLITERAL EXECUTE  0<> IF ERRNO ELSE 0 THEN
     [THEN] ;
 
 :core WRITE-FILE ( c-addr u fileid -- ior ) 
@@ -248,24 +248,24 @@ FUNCTION: fflush  ( u64 -- u64 )                    foreign
 
     1 chars -rot
     ( c-addr size u1 fileid )
-    dup >R fwrite
+    dup >R [FROM] foreign [FIND] fwrite RLITERAL EXECUTE
 
     \ check for error on stream
-    R> ferror 0<> IF ERRNO ELSE 0 THEN ;
+    R> [FROM] foreign [FIND] ferror RLITERAL EXECUTE 0<> IF ERRNO ELSE 0 THEN ;
 
 :core WRITE-LINE ( c-addr u fileid -- ior ) 
     -rot BOUNDS
     DO 
         dup I c@  swap
-        fputc -1 = IF ERRNO UNLOOP EXIT THEN
+        [FROM] foreign [FIND] fputc RLITERAL EXECUTE -1 = IF ERRNO UNLOOP EXIT THEN
     LOOP
 
     [ ?SYSTEM-LINUX ]   [IF]
-        #10 ( LF ) swap fputc -1 = IF ERRNO ELSE 0 THEN
+        #10 ( LF ) swap [FROM] foreign [FIND] fputc RLITERAL EXECUTE -1 = IF ERRNO ELSE 0 THEN
     [THEN]
     [ ?SYSTEM-WINDOWS ] [IF]
-        #13 ( CR ) over fputc -1 = IF drop ERRNO EXIT   THEN
-        #10 ( LF ) swap fputc -1 = IF      ERRNO ELSE 0 THEN
+        #13 ( CR ) over [FROM] foreign [FIND] fputc RLITERAL EXECUTE -1 = IF drop ERRNO EXIT   THEN
+        #10 ( LF ) swap [FROM] foreign [FIND] fputc RLITERAL EXECUTE -1 = IF      ERRNO ELSE 0 THEN
     [THEN] ;
 
 
