@@ -10,7 +10,7 @@
 
 #define ASKF_MAGIC_NUM POISON   // 0xDEDEDEDEDEDEDEDEULL
 
-#define ASKF_FOOTER_SIZE 32
+#define ASKF_FOOTER_SIZE (sizeof(AskForthFooter))
 
 typedef struct {
     u64 magic_number;
@@ -23,6 +23,7 @@ typedef struct {
 
     u64 image_size;
     u64 starter_offset; // relative to the valid start of HERE
+    u64 fobject_offset; // first foreign object on the foreign manager linked list
 } AskForthFooter;
 
 boolean askf_image_is_available( void );

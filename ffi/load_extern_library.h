@@ -63,6 +63,8 @@ typedef struct {
 } AskForthForeignManager;
 
 boolean askf_load_foreign_object( const ascii* obj_name, u64 len );
+// used in image boot since we already have the strings and dont want to allocate more of them
+boolean askf_reload_foreign_object( askf_addr_t* handle, const ascii* obj_name, u64 len );
 
 boolean askf_free_foreign_object( const ascii* obj_name, u64 len );
 

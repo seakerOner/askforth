@@ -32,12 +32,27 @@ boolean askf_load_foreign_object( const ascii* obj_name, u64 len ) {
         return FALSE;
     }
 
+    // TODO: i was using normal malloc to give the possibility of adding and forgetting (remove) these objects during
+    // the lifetime of the VM across executions without contaminating the library memory, but using memory from malloc 
+    // is not a portable way of preserving the string.
+    // For now if you forget(remove) a foreign object the string will still be stored on the image/library.
+    // Would be cool to find a middle ground without overly complex memory management on the library itself
+
+    askf_align_ram( askf_get_global_vm() );
+    ascii* portable_name = askf_alloc( sizeof( ascii ) * (len+1) );
+    COPY(saved_name, portable_name, len);
+    saved_name[len] = '\0';
+    free( saved_name );
+
     AskForthForeignObject* previous_obj =  NULL;
 
     if ( manager->recent_obj )
         previous_obj = manager->recent_obj;
 
-    manager->recent_obj = malloc( sizeof( AskForthForeignObject ) );
+    askf_align_ram( askf_get_global_vm() );
+    manager->recent_obj = askf_alloc( sizeof( AskForthForeignObject ) );
+    //manager->recent_obj = malloc( sizeof( AskForthForeignObject ) );
+
 
     #if defined( TARGET_LINUX )
         manager->recent_obj->linux_handle   = obj_handle;
@@ -46,7 +61,8 @@ boolean askf_load_foreign_object( const ascii* obj_name, u64 len ) {
     #endif
 
     manager->recent_obj->name_len = len;
-    manager->recent_obj->name     = saved_name;
+    manager->recent_obj->name     = portable_name;
+    // manager->recent_obj->name     = saved_name;
 
     if ( !manager->objects ) 
         manager->objects = manager->recent_obj;
@@ -59,6 +75,25 @@ boolean askf_load_foreign_object( const ascii* obj_name, u64 len ) {
     return TRUE;
 }
 
+boolean askf_reload_foreign_object( askf_addr_t* handle, const ascii* obj_name, u64 len ) {
+    AskForthForeignManager* manager = askf_get_global_vm()->foreign_manager;
+
+    #if defined( TARGET_LINUX )
+        void* obj_handle   = askf_load_foreign_object_linux( obj_name );
+    #elif defined( TARGET_WINDOWS )
+        HMODULE obj_handle = askf_load_foreign_object_windows( obj_name );
+    #endif
+
+    if ( obj_handle == NULL )  {
+        return FALSE;
+    }
+
+    *handle = (askf_addr_t)obj_handle;
+    return TRUE;
+
+}
+
+
 boolean askf_bind_function( const ascii* func_name, u64 func_name_len, AskForthForeignFuncSig* signature  ) {
     AskForthForeignManager* manager = askf_get_global_vm()->foreign_manager;
 
@@ -66,7 +101,7 @@ boolean askf_bind_function( const ascii* func_name, u64 func_name_len, AskForthF
     COPY( func_name, saved_string, func_name_len );
     saved_string[func_name_len] = '\0';
 
-    AskForthForeignObject* base = manager->recent_obj;
+    AskForthForeignObject* base = manager->objects;
 
     while ( base ) {
         #if defined( TARGET_LINUX )
@@ -75,7 +110,7 @@ boolean askf_bind_function( const ascii* func_name, u64 func_name_len, AskForthF
             FARPROC func = GetProcAddress( base->windows_handle, ( const char* )saved_string );
         #endif
 
-        if ( !func )
+        if ( !func ) 
             goto skip_obj;
 
         free( saved_string );
@@ -83,38 +118,7 @@ boolean askf_bind_function( const ascii* func_name, u64 func_name_len, AskForthF
         return TRUE;
 
         skip_obj:
-        base = base->prev;
-    }
-
-    free( saved_string );
-    return FALSE;
-}
-
-boolean askf_rebind_function( const ascii* func_name, u64 func_name_len, AskForthForeignFuncSig* signature  ) {
-    AskForthForeignManager* manager = askf_get_global_vm()->foreign_manager;
-
-    ascii* saved_string = malloc( sizeof(ascii) * func_name_len+1 );
-    COPY( func_name, saved_string, func_name_len );
-    saved_string[func_name_len] = '\0';
-
-    AskForthForeignObject* base = manager->recent_obj;
-
-    while ( base ) {
-        #if defined( TARGET_LINUX )
-            void* func = dlsym( base->linux_handle, ( const char* )saved_string );
-        #elif defined( TARGET_WINDOWS )
-            FARPROC func = GetProcAddress( base->windows_handle, ( const char* )saved_string );
-        #endif
-
-        if ( !func )
-            goto skip_obj;
-
-        free( saved_string );
-        signature->handle = ( void* )func;
-        return TRUE;
-
-        skip_obj:
-        base = base->prev;
+        base = base->next;
     }
 
     free( saved_string );
@@ -122,6 +126,8 @@ boolean askf_rebind_function( const ascii* func_name, u64 func_name_len, AskFort
 }
 
 boolean askf_free_foreign_object( const ascii* obj_name, u64 len ) {
+    askf_print( FSTR("CANT FREE FOREIGN OBJECTS FOR NOW.. ABORTING\n"), 45);
+    return FALSE;
     AskForthForeignManager* manager = askf_get_global_vm()->foreign_manager;
 
     AskForthForeignObject* base = manager->recent_obj;

@@ -7,5 +7,4 @@ INCLUDE EXTENSIONS/String.fs
 INCLUDE EXTENSIONS/Programming-Tools.fs
 ." Programming-Tools.fs included!"  cr
 
-PROGRAM askf_suite 
 ." Base build completed!..." cr bye

@@ -139,9 +139,37 @@ void __relocate_shadow_library( askf_addr_t delta, AskForth_ShadowLibrary* lib )
     if ( lib->word_recent )
         lib->word_recent    = (AskForth_Word*)__relocate_address( delta, (askf_addr_t)lib->word_recent );
 }
+
 void __offset_foreign_manager( askf_addr_t delta, AskForthForeignManager* fm ) {
+    // AskForthForeignObject* obj = fm->objects;
+    // while ( obj ) {
+    //     AskForthForeignObject* next_obj = obj->next;
+    //
+    //     if ( obj->name )
+    //         obj->name = (ascii*)__offset_address( delta, (askf_addr_t)obj->name );
+    //     if ( obj->next )
+    //         obj->next = (AskForthForeignObject*)__offset_address( delta, (askf_addr_t)obj->next );
+    //     if ( obj->prev )
+    //         obj->prev = (AskForthForeignObject*)__offset_address( delta, (askf_addr_t)obj->prev );
+    //
+    //     obj = next_obj;
+    // }
+    //
+    // fm->objects = (AskForthForeignObject*)__offset_address( delta, (askf_addr_t)fm->objects);
 }
+
 void __relocate_foreign_manager( askf_addr_t delta, AskForthForeignManager* fm ) {
+    // AskForthForeignObject* obj = fm->objects;
+    // while ( obj ) {
+    //     if ( obj->name )
+    //         obj->name = (ascii*)__relocate_address( delta, (askf_addr_t)obj->name );
+    //     if ( obj->next )
+    //         obj->next = (AskForthForeignObject*)__relocate_address( delta, (askf_addr_t)obj->next );
+    //     if ( obj->prev )
+    //         obj->prev = (AskForthForeignObject*)__relocate_address( delta, (askf_addr_t)obj->prev );
+    //
+    //     obj = obj->next;
+    // }
 }
 
 void __offset_dictionary( askf_addr_t delta, AskForth_Dictionary* dict ) {
@@ -314,8 +342,11 @@ void __offset_word( askf_addr_t delta, AskForth_Word* word ) {
                 word->name = (ascii*)__offset_address( delta, (askf_addr_t)word->name );
             break;
         case ASKF_WORD_NATIVE_FOREIGN:
-            if ( word->name ) 
+            if ( word->name ) {
                 word->name = (ascii*)__offset_address( delta, (askf_addr_t)word->name );
+                word->source.source.foreign_sig = 
+                    (AskForthForeignFuncSig*)__offset_address( delta, (askf_addr_t)word->source.source.foreign_sig );
+            }
             break;
     }
     if ( word->prev )
@@ -340,8 +371,15 @@ void __relocate_word( AskForth_NativeWordRelocation* table, askf_addr_t delta, A
                 word->name = (ascii*)__relocate_address( delta, (askf_addr_t)word->name );
             break;
         case ASKF_WORD_NATIVE_FOREIGN:
-            if ( word->name ) 
+            if ( word->name ) {
                 word->name = (ascii*)__relocate_address( delta, (askf_addr_t)word->name );
+                word->source.source.foreign_sig = 
+                    (AskForthForeignFuncSig*)__relocate_address( delta, (askf_addr_t)word->source.source.foreign_sig );
+                if ( !askf_bind_function( word->name, word->name_len, word->source.source.foreign_sig ) ) {
+                    // TODO: throw error
+                    printf("Could not rebind function: %.*s\n", (int)word->name_len, word->name );
+                }
+            }
             break;
     }
     if ( word->prev )
@@ -459,6 +497,36 @@ void ram_manager_relocate_ram( AskForthVm* vm ) {
     // all these are also implied to shadow dictionaries and shadow words
     AskForth_NativeWordRelocation* table = askf_get_relocation_array();
 
+    // foreign linking
+    AskForthForeignObject* fobj = fmanager->objects;
+    while( fobj ) {
+        fobj->name = (ascii*)__relocate_address( delta, (askf_addr_t)fobj->name );
+        if ( fobj->next )
+            fobj->next = (AskForthForeignObject*)__relocate_address( delta, (askf_addr_t)fobj->next );
+        if ( fobj->prev )
+            fobj->prev = (AskForthForeignObject*)__relocate_address( delta, (askf_addr_t)fobj->prev );
+
+        askf_addr_t handle_addr = 0;
+        if ( !askf_reload_foreign_object( &handle_addr, fobj->name, fobj->name_len ) ) {
+            // TODO: throw error
+        }
+
+        #if defined( TARGET_LINUX )
+            void* obj_handle   = (void*)handle_addr;
+            fobj->linux_handle   = obj_handle;
+        #elif defined( TARGET_WINDOWS )
+            HMODULE obj_handle = (HMODULE)handle_addr;
+            fobj->windows_handle = obj_handle;
+        #endif
+
+        AskForthForeignObject* next_obj = fobj->next;
+        fobj = next_obj;
+
+        if ( next_obj == NULL ) {
+            fmanager->recent_obj = fobj;
+        }
+    }
+
     // main library and words
     AskForth_Dictionary* dict = lib->recent_dic;
 
@@ -497,19 +565,6 @@ void ram_manager_relocate_ram( AskForthVm* vm ) {
         __relocate_word( table, delta, sword );
         AskForth_Word* next_sword = sword->next;
         sword = next_sword;
-    }
-
-    // foreign linking
-    AskForthForeignObject* fobj = fmanager->objects;
-    while( fobj ) {
-        fobj->name = (ascii*)__relocate_address( delta, (askf_addr_t)fobj->name );
-        if ( fobj->next )
-            fobj->next = (AskForthForeignObject*)__relocate_address( delta, (askf_addr_t)fobj->next );
-        if ( fobj->prev )
-            fobj->prev = (AskForthForeignObject*)__relocate_address( delta, (askf_addr_t)fobj->prev );
-
-        AskForthForeignObject* next_obj = fobj->next;
-        fobj = next_obj;
     }
 
     askf_free_relocation_array( table );

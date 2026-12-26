@@ -12,5 +12,4 @@ INCLUDE EXTENSIONS/Memory-Allocation.fs
 INCLUDE EXTENSIONS/File-Access.fs
 ." File-Access.fs included!"        cr
 
-PROGRAM askf_suite 
-." Full build completed!..." cr bye
+." Full build completed!..." cr

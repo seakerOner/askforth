@@ -131,11 +131,8 @@ boolean askf_load_image( AskForthVm* vm, AskForthFooter* footer ) {
 
     vm->lib = (void*)(( (askf_addr_t)header.library_offset ) + delta );
     vm->shadow_lib = (void*)(( (askf_addr_t)header.shadow_library_offset ) + delta );
-    vm->foreign_manager = (AskForthForeignManager*)(( (askf_addr_t)header.foreign_manager_offset ) + delta );
-
-    // vm->lib = (void*)header.library_offset;
-    // vm->shadow_lib = (void*)header.shadow_library_offset;
-    // vm->foreign_manager = (AskForthForeignManager*)header.foreign_manager_offset;
+    if ( footer->fobject_offset )
+       vm->foreign_manager->objects = (AskForthForeignObject*)(( (askf_addr_t)footer->fobject_offset) + delta );
 
     askf_align_ram( vm );
     u8* here = ((u8*)vm->ram->start_ptr) + vm->ram->byte_index;
@@ -228,7 +225,9 @@ boolean askf_save_image( AskForthVm* vm , ascii* filename, askf_addr_t len ) {
         // .image_size  ( will set later after building the image into the new binary! )
         .image_version  = had_previous_footer ? ( footer.image_version + 1 ) : 1,
         .has_starter    = has_starter,
-        .starter_offset = has_starter ? ( new_starter - (askf_addr_t)vm->ram->start_ptr ) : 0 
+        .starter_offset = has_starter ? ( new_starter - (askf_addr_t)vm->ram->start_ptr ) : 0 ,
+        .fobject_offset = vm->foreign_manager->objects ?
+            ((askf_addr_t)vm->foreign_manager->objects - (askf_addr_t)vm->ram->start_ptr) : 0
     };
 
     // create new binary with new footer

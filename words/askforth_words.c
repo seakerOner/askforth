@@ -38,8 +38,16 @@ static boolean _strequal( ascii* str, ascii* to_compare, u64 len ) {
         if ( str[x] != to_compare[x] )
             return FALSE;
 
-    if ( len > x )
-        return FALSE;
+    return TRUE;
+}
+
+// for the parsing of arguments in FUNCTION: word
+static boolean _exstrequal( ascii* str, ascii* to_compare, u64 len ) {
+    u64 x;
+
+    for ( x = 0; x < len; x++ )
+        if ( str[x] != to_compare[x] )
+            return FALSE;
 
     return TRUE;
 }
@@ -3219,7 +3227,7 @@ boolean _askf_interp_ffi_params_and_result_to_global_sig( void ) {
             break;
 
         if ( tkn.length == 3 ) { 
-            if ( _strequal( tkn.base, (ascii*)"u64", 3 ) ) {
+            if ( _exstrequal( tkn.base, (ascii*)"u64", 3 ) ) {
                 if ( !got_params ) {
                     global_ffi_sig->args[global_ffi_sig->count++] = ASKF_ARG_U64;
                 } else {
@@ -3231,7 +3239,7 @@ boolean _askf_interp_ffi_params_and_result_to_global_sig( void ) {
                     got_result = TRUE;
                 }
             }
-            if ( _strequal( tkn.base, (ascii*)"d64", 3 ) )  {
+            if ( _exstrequal( tkn.base, (ascii*)"d64", 3 ) )  {
                 if ( !got_params ) {
                     global_ffi_sig->args[global_ffi_sig->count++] = ASKF_ARG_I64;
                 } else {
@@ -3244,7 +3252,7 @@ boolean _askf_interp_ffi_params_and_result_to_global_sig( void ) {
                 }
             }
         } else if ( tkn.length == 4 ) {
-            if ( _strequal( tkn.base, (ascii*)"addr", 4 ) ) {
+            if ( _exstrequal( tkn.base, (ascii*)"addr", 4 ) ) {
                 if ( !got_params ) {
                     global_ffi_sig->args[global_ffi_sig->count++] = ASKF_ARG_PTR;
                 } else {
@@ -3256,7 +3264,7 @@ boolean _askf_interp_ffi_params_and_result_to_global_sig( void ) {
                     got_result = TRUE;
                 }
             } else
-            if ( _strequal( tkn.base, (ascii*)"void", 4 ) ) {
+            if ( _exstrequal( tkn.base, (ascii*)"void", 4 ) ) {
                 if ( !got_params ) {
                     if ( global_ffi_sig->count > 0 ) {
                         _askf_word_failed( (ascii*)"FUNCTION: -> when using 'void' it must be the only param", 56 );
@@ -3275,7 +3283,7 @@ boolean _askf_interp_ffi_params_and_result_to_global_sig( void ) {
         }
         else if ( tkn.length == 2 ) 
         {
-            if ( _strequal( tkn.base, (ascii*)"--", 2 ) ) {
+            if ( _exstrequal( tkn.base, (ascii*)"--", 2 ) ) {
                 got_params = TRUE;
             }
 
