@@ -3089,6 +3089,11 @@ PROC_WORD( SEE, askf_word_see ) {
             askf_print( word->name, word->name_len );
             ip++;
         } 
+        else if ( flag == (u64)vm->dispatch_calls.op_native_foreign ) {
+            AskForth_Word* word = (AskForth_Word*)*ip;
+            askf_print( word->name, word->name_len );
+            ip++;
+        }
         else if ( flag == (u64)vm->dispatch_calls.op_threadedword ) {
             ip++;
             AskForth_Word* word = (AskForth_Word*)*ip;

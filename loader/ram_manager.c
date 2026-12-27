@@ -221,6 +221,11 @@ void __offset_threaded_code( askf_addr_t delta, askf_addr_t code ) {
             *ip = __offset_address( delta, *ip );    // offset word address
             ip++;
         } 
+        else if ( flag == (askf_addr_t)dispatch_calls.op_native_foreign ) {
+            *op_code = OP_NATIVE_FOREIGN;
+            *ip = __offset_address( delta, *ip );    // offset word address
+            ip++;
+        }
         else if ( flag == (askf_addr_t)dispatch_calls.op_threadedword ) {
             *op_code = OP_THREADEDWORD;
             *ip = __offset_address( delta, *ip );   // offset start code
@@ -287,6 +292,11 @@ void __relocate_threaded_code( AskForth_NativeWordRelocation* table, askf_addr_t
             *native_handle = table[((AskForth_Word*)*ip)->source.source.wid].native_address;
             ip++;
         } 
+        else if ( flag == OP_NATIVE_FOREIGN ) {
+            *op_code = (askf_addr_t)dispatch_calls.op_native_foreign;
+            *ip = __relocate_address( delta, *ip );   // offset word address
+            ip++;
+        }
         else if ( flag == OP_THREADEDWORD  ) {
             *op_code = (askf_addr_t)dispatch_calls.op_threadedword ;
             *ip = __relocate_address( delta, *ip );   // offset start code
