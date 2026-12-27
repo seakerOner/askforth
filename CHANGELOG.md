@@ -1,7 +1,7 @@
 # Changelog
 
 Dates are in DD/MM/YYYY format.
-This project uses [Semantic Versioning](httts://semver.org/spec/v2.0.0.html)
+This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ---
 
