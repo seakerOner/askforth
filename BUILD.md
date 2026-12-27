@@ -23,10 +23,12 @@ Enter the project directory and run
 make x86-64-linux
 ```
 
-The executable will be generated at: 
+The executables will be generated as:
 
 ```text
-build/x86-64-linux/AskForth
+./bin/x86_64linux_askf          ( Only native c words )
+./bin/x86_64linux_askfbase      ( Only native c words + threaded words )
+./bin/x86_64linux_askffull      ( native c words + threaded words + foreign words )
 ```
 
 ## Build on Windows
@@ -78,10 +80,12 @@ Build the Windows target:
 make x86-64-windows
 ```
 
-The executable will be generated as:
+The executables will be generated as:
 
 ```text
-build/askforth.exe
+./bin/x86_64win_askf        ( Only native c words )
+./bin/x86_64win_askfbase    ( Only native c words + threaded words )
+./bin/x86_64win_askffull    ( native c words + threaded words + foreign words )
 ```
 
 ### 4. Run AskForth
