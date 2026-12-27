@@ -13,4 +13,4 @@ INCLUDE ../EXTENSIONS/File-Access.fs
 ." File-Access.fs included!"        cr
 
 PROGRAM askforth_full
-." Full build completed!..." cr
+." Full build completed!..." cr bye
