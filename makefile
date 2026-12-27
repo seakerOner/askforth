@@ -38,6 +38,7 @@ OBJECTS = 					\
 	load_extern_library.o 	\
 	istack.o				\
 	loader.o				\
+	cmd_args.o				\
 
 
 $(BUILD):
@@ -48,6 +49,9 @@ askforth: $(BUILD) $(OBJECTS)
 
 main.o: ./main.c 
 	$(CC) $(FLAGS)	-c ./main.c -o $(BUILD)/main.o
+
+cmd_args.o: ./cmd_args/cmd_args.c
+	$(CC) $(FLAGS)	-c ./cmd_args/cmd_args.c -o $(BUILD)/cmd_args.o
 
 stack.o: ./stack/stack.c
 	$(CC) $(FLAGS)	-c ./stack/stack.c -o $(BUILD)/stack.o
@@ -99,6 +103,10 @@ clean:
 
 x86-64-linux:
 	$(MAKE) FOREIGN_OBJS_FLAG=-ldl  ARQ=x86-64 BUILD=./build/x86-64-linux CELL-BITS=64 TARGET=-DTARGET_LINUX askforth 
+	@echo "Creating VM binaries.."
+	./bin/x86_64-linux_create_vms.sh
 
 x86-64-windows:
 	$(MAKE) FOREIGN_OBJS_FLAG=-ldl ARQ=x86-64 BUILD=./build/x86-64-windows CELL-BITS=64 TARGET=-DTARGET_WINDOWS EXECUTABLE_EXT=.exe askforth 
+	@echo "Creating VM binaries.."
+	./bin/x86_64-win_create_vms.sh

@@ -29,6 +29,7 @@
 #include "./errors/error_thrower.h"
 #include "./words/askforth_words.h"
 #include "./fallback_loop/fallback.h"
+#include "./cmd_args/cmd_args.h"
 
 #include "./loader/loader.h"
 
@@ -37,7 +38,10 @@
 
 #define ASKFORTH_ERROR_TRACER_CAPACITY  64
 
-int main( void ) {
+int main( int argc, char** argv ) {
+//int main( void ) {
+
+
     AskForthVm          vm                          = {0};
     AskForth_Ram        ram                         = {0};
     AskForth_Stack      stack                       = {0};
@@ -129,7 +133,6 @@ int main( void ) {
     vm.foreign_manager->ctxs.state                = ASKF_CTX_MAIN;
 
     askf_tokenizer_new( &fallback_tokenizer, ( ASKFORTH_INPUT_BUFFER_MAX_CHARS / 4 ));
-    askf_blocks_start( ASKFORTH_BLOCKS_MAX , ASKFORTH_BLOCKS_SIZE );
 
     askf_initialize_core();
 
@@ -168,6 +171,11 @@ int main( void ) {
 
     // normal forth execution if no starter word was declared
     main_path:
+        if ( askf_parse_args( &vm, argc, argv ) == -1 )  
+            goto forth_end;
+
+        askf_blocks_start( ASKFORTH_BLOCKS_MAX , ASKFORTH_BLOCKS_SIZE );
+
         askf_print( ( ascii* )"Welcome to the Agnostic Seaker's Forth :D ", 42 );
         while ( vm.outer_state != ASKF_VM_OUTER_STATE_SHUTDOWN_REQUEST ) {
 
@@ -188,6 +196,9 @@ int main( void ) {
     forth_end:
     askf_blocks_close();
 
-    return 0;
+    if ( vm.outer_state == ASKF_VM_OUTER_STATE_FAILED_CRITICAL || vm.outer_state == ASKF_VM_OUTER_STATE_INNER_FAILED_CRITICAL )
+        return 1;
+    else
+        return 0;
 }
 

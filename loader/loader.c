@@ -93,7 +93,7 @@ boolean askf_load_image( AskForthVm* vm, AskForthFooter* footer ) {
         askf_print_char( '\n' );
         return FALSE;
     }
-    if ( footer->forth_version != ASKFORTH_VERSION ) {
+    if ( footer->forth_version != ASKFORTH_VERSION_MAJOR ) {
         askf_print( (ascii*)"Image footer Forth version is different from the executable Forth version", 73 );
         askf_print_char( '\n' );
         return FALSE;
@@ -220,7 +220,7 @@ boolean askf_save_image( AskForthVm* vm , ascii* filename, askf_addr_t len ) {
 
     AskForthFooter new_footer = {
         .magic_number   = ASKF_MAGIC_NUM,
-        .forth_version  = ASKFORTH_VERSION,
+        .forth_version  = ASKFORTH_VERSION_MAJOR,
         .has_image      = TRUE,
         // .image_size  ( will set later after building the image into the new binary! )
         .image_version  = had_previous_footer ? ( footer.image_version + 1 ) : 1,

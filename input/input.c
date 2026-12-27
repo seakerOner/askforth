@@ -36,6 +36,17 @@ void askf_read_input_blocking( AskForthVm* vm  ) {
 }
 
 boolean askf_inject_to_input_buffer( ascii* str, u64 len, AskForthVm* vm ) {
+    if ( len == (u64)-1 ) {
+        u64 actual_len = 0;
+        ascii* tmp = str;
+        while ( *tmp != '\0' ) {
+            actual_len++;
+            tmp++;
+            if ( actual_len + vm->input_buffer->index >= vm->input_buffer->capacity )
+                return FALSE;
+        }
+        len = actual_len;
+    }
     if ( vm->input_buffer->index + len >= vm->input_buffer->capacity )
         return FALSE;
 
@@ -80,6 +91,13 @@ void askf_print( ascii* buff, u32 len ) {
 void askf_print_char( ascii _char ) {
     #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )
         fprintf(stdout, "%c", _char);
+        fflush(stdout);
+    #endif
+}
+
+void askf_print_unum( u64 unum ) {
+    #if defined( TARGET_LINUX ) || defined( TARGET_WINDOWS )
+        fprintf(stdout, "%llu", unum);
         fflush(stdout);
     #endif
 }
