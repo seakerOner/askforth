@@ -9,6 +9,7 @@
 #elif defined( TARGET_WINDOWS )
     #include <stdio.h>
     #include "windows.h"
+    #include <direct.h>
 #endif
 
 #include "ram_manager.c"

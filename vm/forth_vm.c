@@ -122,7 +122,23 @@ void _askf_execute_threaded_frames( u64 source_depth ) {
     while ( TRUE ) {
         RUN_OP();
         
+    // WARN: 
+    // `op_literal` and `op_literal_relocatable` are the same thing, but they need to be on different addresses.. 
+    // if they are the same address  we wont be able to distingish beetween eachother on threaded code during 
+    // runtime, making it impossible to create portable images with addresses...
+    // On the Linux build the compiler is smart enough to make different addresses and it works fine, 
+    // but on the windows build we need  to duplicate the code and use a different global cell to ensure 
+    // the compiler doesnt optimize it out (duplicate code)
+    #if defined(TARGET_WINDOWS)
+        op_literal_relocatable: {
+            vm_c01->val._64u      = *ip;
+            askf_stack_push( vm_c01, vm->stack );
+            NEXT();
+            continue;
+        }
+    #elif defined( TARGET_LINUX )
         op_literal_relocatable:
+    #endif
         op_literal: {
             vm_c00->val._64u      = *ip;
             askf_stack_push( vm_c00, vm->stack );
